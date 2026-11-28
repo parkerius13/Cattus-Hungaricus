@@ -606,6 +606,109 @@ BANK_SENTENCES.fifthDeclension.push(
  {translation:"A nap békét hoz.",latin:"Diēs pācem fert",words:["dies","pax","fero"]}
 );
 [{level:1,key:"firstDeclension"},{level:2,key:"secondDeclension"},{level:3,key:"thirdDeclension"},{level:4,key:"fourthDeclension"},{level:5,key:"fifthDeclension"}].forEach(function(x){var samples=BANK_SENTENCES[x.key]||[],stride=Math.max(1,Math.ceil(samples.length/11)),visible=samples.filter(function(_,i){return i%stride===0}).slice(0,11);DECLENSION_GRAMMAR[x.level].examples=(DECLENSION_GRAMMAR[x.level].examples||[]).concat(visible.map(function(s){return s.latin+" — "+s.translation}))});
+
+var ADVANCED_SYNTAX_KEYS=["aci","ablativeAbsolute","gerund","gerundive"];
+function syntaxLesson(title,sub,grammar,words,sentences,questions){
+ var item=groupLesson(title,sub,sentences[0].latin,0,"Ismerd fel és alkalmazd a szerkezetet a példamondatokban.",grammar,words,questions[0]);
+ item.taskMode="syntax";item.sentences=sentences;item.rules=questions;return item
+}
+function syntaxGroup(name,color,lessons){return {name:name,color:color,independent:true,lessons:lessons}}
+GROUPS.aci=syntaxGroup("Accusativus cum infinitivo","#2588d8",[
+ syntaxLesson("Az ACI felismerése","Accusativus + infinitivus","Az ACI függő beszédben gyakori: az állítás alanya accusativusba, állítmánya infinitivusba kerül. Nuntius dicit reginam venire — a hírnök azt mondja, hogy a királyné jön.",["nuntius","dico","regina","littera","mitto","civis","puto","rex","urbs","defendo","miles","hostis","video","scio"],[
+ {translation:"A hírnök azt mondja, hogy a királyné leveleket küld.",latin:"Nuntius dicit reginam litteras mittere",words:["nuntius","dico","regina","littera","mitto"]},
+ {translation:"A polgárok úgy gondolják, hogy a király megvédi a várost.",latin:"Cives putant regem urbem defendere",words:["civis","puto","rex","urbs","defendo"]},
+ {translation:"A király tudja, hogy a katonák látják az ellenséget.",latin:"Rex scit milites hostem videre",words:["rex","scio","miles","hostis","video"]}
+ ],[
+ ruleQ("Mi az ACI alanya a „Nuntius dicit reginam venire” mondatban?",["reginam","nuntius","venire","dicit"],"reginam"),
+ ruleQ("Milyen esetben áll az ACI alanya?",["Accusativusban","Nominativusban","Ablativusban","Genitivusban"],"Accusativusban"),
+ ruleQ("Milyen alak az ACI állítmánya?",["Infinitivus","Nominativus","Participium","Gerundivum"],"Infinitivus")
+ ]),
+ syntaxLesson("Az ACI időviszonyai","Jelen és perfectum infinitivus","Az infinitivus jelen ideje egyidejűséget, perfectuma előidejűséget fejez ki. Dicit hostem venire — azt mondja, hogy az ellenség jön; dicit hostem venisse — azt mondja, hogy megérkezett. A passzív perfectum: accusativus + participium + esse.",["nuntius","dico","hostis","capio","rex","regina","venio","civis","scio","urbs"],[
+ {translation:"A hírnök azt mondja, hogy az ellenséget elfogták.",latin:"Nuntius dicit hostem captum esse",words:["nuntius","dico","hostis","capio","sum"]},
+ {translation:"A király azt mondja, hogy a királyné megérkezett.",latin:"Rex dicit reginam venisse",words:["rex","dico","regina","venio"]},
+ {translation:"A polgárok tudják, hogy a várost elfoglalták.",latin:"Cives sciunt urbem captam esse",words:["civis","scio","urbs","capio","sum"]}
+ ],[
+ ruleQ("Mit fejez ki a perfectum infinitivus a főmondat jelenéhez képest?",["Előidejűséget","Egyidejűséget","Utóidejűséget","Felszólítást"],"Előidejűséget"),
+ ruleQ("Mi a venio perfectum infinitivusa?",["venisse","venire","venit","veniens"],"venisse"),
+ ruleQ("Mi az ACI accusativusa a „Rex dicit reginam venisse” mondatban?",["reginam","rex","dicit","venisse"],"reginam")
+ ])
+]);
+GROUPS.ablativeAbsolute=syntaxGroup("Ablativus absolutus","#168d25",[
+ syntaxLesson("Jelen idejű participium","Ablativus + participium","Az ablativus absolutus ablativusban álló főnévből és a vele egyező participiumból áll. A jelen idejű cselekvő participium egyidejűséget fejez ki: rege veniente — amikor a király jön / a király jöttével.",["rex","venio","nuntius","littera","mitto","agricola","laboro","urbs","miles"],[
+ {translation:"Amikor a király megérkezik, a hírnök leveleket küld.",latin:"Rege veniente, nuntius litteras mittit",words:["rex","venio","nuntius","littera","mitto"]},
+ {translation:"Amikor a földműves dolgozik, a király a városba jön.",latin:"Agricola laborante, rex ad urbem venit",words:["agricola","laboro","rex","urbs","venio"]},
+ {translation:"A katonák érkezésekor a hírnök levelet küld.",latin:"Militibus venientibus, nuntius litteram mittit",words:["miles","venio","nuntius","littera","mitto"]}
+ ],[
+ ruleQ("Mi az ablativus absolutus a „Rege veniente, nuntius venit” mondatban?",["rege veniente","nuntius venit","venit","nuntius"],"rege veniente"),
+ ruleQ("Mit fejez ki többnyire a jelen idejű participium?",["Egyidejűséget","Előidejűséget","Utóidejűséget","Birtoklást"],"Egyidejűséget"),
+ ruleQ("Melyik alak egyezik a militibus többes számú ablativusszal?",["venientibus","veniente","veniens","venientem"],"venientibus")
+ ]),
+ syntaxLesson("Perfectum participium","Előidejűség ablativus absolutusszal","A perfectum passivum participium ablativusban egyezik a főnévvel, és többnyire előidejűséget fejez ki: litteris acceptis — miután a leveleket átvették; urbe capta — a város elfoglalása után.",["littera","accipio","rex","responsum","do","urbs","capio","civis","mitto","hostis","vinco"],[
+ {translation:"Miután a leveleket átvették, a király választ ad.",latin:"Litteris acceptis, rex responsum dat",words:["littera","accipio","rex","responsum","do"]},
+ {translation:"A város elfoglalása után a polgárok levelet küldenek.",latin:"Urbe capta, cives litteram mittunt",words:["urbs","capio","civis","littera","mitto"]},
+ {translation:"Az ellenség legyőzése után a király a városba jön.",latin:"Hostibus captis, rex ad urbem venit",words:["hostis","capio","rex","urbs","venio"]}
+ ],[
+ ruleQ("Mit fejez ki többnyire a perfectum participiumos ablativus absolutus?",["Előidejűséget","Egyidejűséget","Utóidejűséget","Folyamatos jelent"],"Előidejűséget"),
+ ruleQ("Melyik a litteris alakhoz illő participiumos forma?",["litteris acceptis","litterae acceptae","litteras acceptas","litterarum acceptarum"],"litteris acceptis"),
+ ruleQ("Melyik jelenti azt, hogy „a város elfoglalása után”?",["urbe capta","urbem captam","urbs capta","urbis captae"],"urbe capta")
+ ])
+]);
+GROUPS.gerund=syntaxGroup("Gerundium","#8523a8",[
+ syntaxLesson("A gerundium alakjai","Igei főnév","A gerundium az ige főnévi használatú, semlegesnemű alakja; egyes számban használjuk. A nominativusban az infinitivus áll, a többi esetben -nd- képzős alakok: scribendī, scribendō, scribendum, scribendō.",["ars","scribo","lego","venio","laboro"],[
+ {translation:"Az írás művészete nagyszerű.",latin:"Ars scribendi magna est",words:["ars","scribo","magnus","sum"]},
+ {translation:"Olvasás céljából jövök.",latin:"Ad legendum venio",words:["lego","venio"]},
+ {translation:"Írással dolgozunk.",latin:"Scribendo laboramus",words:["scribo","laboro"]}
+ ],[
+ ruleQ("Mi a scribo gerundiumának genitivusa?",["scribendi","scribendo","scribendum","scribens"],"scribendi"),
+ ruleQ("Melyik végződés jellemzi a gerundium genitivusát?",["-ndī","-ntis","-ndum","-ndōrum"],"-ndī"),
+ ruleQ("Melyik alak fejezi ki az eszközhatározót?",["scribendo","scribendi","scribendum","scribere"],"scribendo")
+ ]),
+ syntaxLesson("Gerundium a mondatban","Genitivus · accusativus · ablativus","Genitivus: ars legendī; ad + accusativus: ad legendum; ablativus: legendō. Ha a gerundiumnak tárgya van, a klasszikus latin gyakran gerundivummal fejezi ki a szerkezetet.",["ars","lego","venio","scribo","laboro"],[
+ {translation:"Az olvasás művészete nagy.",latin:"Ars legendi magna est",words:["ars","lego","magnus","sum"]},
+ {translation:"Olvasás céljából jövök.",latin:"Ad legendum venio",words:["lego","venio"]},
+ {translation:"Írással dolgozunk.",latin:"Scribendo laboramus",words:["scribo","laboro"]}
+ ],[
+ ruleQ("Mit jelent az „ad legendum”?",["Olvasás céljából","Olvasással","Az olvasás művészete","Olvasott"],"Olvasás céljából"),
+ ruleQ("Melyik a gerundium genitivusos használata?",["ars legendi","ad legendum","legendo","legens"],"ars legendi"),
+ ruleQ("Milyen eset áll az ad elöljáró után?",["Accusativus","Genitivus","Dativus","Ablativus"],"Accusativus")
+ ])
+]);
+GROUPS.gerundive=syntaxGroup("Gerundivum","#c2185b",[
+ syntaxLesson("A gerundivum egyeztetése","Nemben, számban, esetben","A gerundivum -ndus, -nda, -ndum végű, a főnévvel nemben, számban és esetben egyezik. Tárgy mellett célhatározói szerkezetben gyakran a gerundium helyett áll: ad litteras scribendas — levelek írására.",["littera","scribo","urbs","defendo","pax","servo","sum","rex","venio"],[
+ {translation:"A király leveleket ír.",latin:"Rex litteras scribit",words:["rex","littera","scribo"]},
+ {translation:"Levelek írására jövök.",latin:"Ad litteras scribendas venio",words:["littera","scribo","venio"]},
+ {translation:"A város megvédésére készülünk.",latin:"Ad urbem defendendam venimus",words:["urbs","defendo","venio"]}
+ ],[
+ ruleQ("Melyik alak egyezik a litterae szóval nőnemben és többes számban?",["scribendae","scribendum","scribendus","scribendam"],"scribendae"),
+ ruleQ("Melyik jelenti azt, hogy „levelek írására”?",["ad litteras scribendas","ad litteras scribendum","ad litterae scribendae","ad litteris scribendis"],"ad litteras scribendas"),
+ ruleQ("Miben egyezik a gerundivum a főnévvel?",["Nemben, számban és esetben","Csak számban","Csak nemben","Mindig az alannyal"],"Nemben, számban és esetben")
+ ]),
+ syntaxLesson("Gerundivum + esse","Kötelezettség és dativus auctoris","A gerundivum + esse szükségességet vagy kötelezettséget fejez ki. A cselekvést végző személy dativusban állhat: litterae mihi scribendae sunt — nekem meg kell írnom a leveleket. A gerundivum a nyelvtani alannyal egyezik.",["littera","scribo","sum","urbs","defendo","pax","servo"],[
+ {translation:"A leveleket meg kell írni.",latin:"Litterae scribendae sunt",words:["littera","scribo","sum"]},
+ {translation:"A várost meg kell védenünk.",latin:"Urbs nobis defendenda est",words:["urbs","defendo","sum"]},
+ {translation:"A békét meg kell őrizni.",latin:"Pax servanda est",words:["pax","servo","sum"]}
+ ],[
+ ruleQ("Mit jelent a „litterae scribendae sunt”?",["A leveleket meg kell írni","A levelek írnak","A leveleket megírták","A leveleket éppen írják"],"A leveleket meg kell írni"),
+ ruleQ("Melyik alak egyezik az urbs szóval nőnemben, egyes számban?",["defendenda","defendendus","defendendum","defendendae"],"defendenda"),
+ ruleQ("Milyen esetben állhat a kötelezett személy?",["Dativusban","Accusativusban","Genitivusban","Vocativusban"],"Dativusban")
+ ])
+]);
+[
+ {name:"Accusativus cum infinitivo",icon:"ACI",color:"#2588d8",group:"aci"},
+ {name:"Ablativus absolutus",icon:"Abl.",color:"#168d25",group:"ablativeAbsolute"},
+ {name:"Gerundium",icon:"Ger.",color:"#8523a8",group:"gerund"},
+ {name:"Gerundivum",icon:"Geriv.",color:"#c2185b",group:"gerundive"}
+].forEach(function(t){TOPICS.push(t)});
+ADVANCED_SYNTAX_KEYS.forEach(function(k){GROUPS[k].lessons.forEach(function(item,i){GRAMMAR_PAGES[k+"-"+i]={intro:[item.grammar],tables:[],examples:item.sentences.map(function(x){return x.latin+" — "+x.translation})}})});
+
+
+GRAMMAR_PAGES["aci-0"].tables=[{title:"Az ACI részei",columns:["Mondatrész","Alak","Példa"],rows:[["Bevezető ige","állítmány","dicit"],["Az ACI alanya","accusativus","reginam"],["Az ACI állítmánya","infinitivus","venire"]]}];
+GRAMMAR_PAGES["aci-1"].tables=[{title:"Az infinitivus időviszonya",columns:["Alak","Viszony","Példa"],rows:[["Infinitivus praesentis","egyidejűség","dicit reginam venire"],["Infinitivus perfecti","előidejűség","dicit reginam venisse"],["Infinitivus perfecti passivi","előidejűség","dicit hostem captum esse"]]}];
+GRAMMAR_PAGES["ablativeAbsolute-0"].tables=[{title:"Jelen idejű participium",columns:["Eset","Alak","Példa"],rows:[["Ablativus singularis","rege veniente","a király jöttével"],["Ablativus pluralis","militibus venientibus","a katonák érkezésekor"]]}];
+GRAMMAR_PAGES["ablativeAbsolute-1"].tables=[{title:"Perfectum participiumos ablativus absolutus",columns:["Eset","Alak","Példa"],rows:[["Ablativus singularis","urbe capta","a város elfoglalása után"],["Ablativus pluralis","litteris acceptis","miután a leveleket átvették"]]}];
+GRAMMAR_PAGES["gerund-0"].tables=[{title:"A scribo gerundiuma",columns:["Eset","Alak","Használat"],rows:[["Nominativus","scribere","az infinitivus veszi át"],["Genitivus","scribendī","ars scribendī"],["Dativus","scribendō","ritkább használat"],["Accusativus","scribendum","ad scribendum"],["Ablativus","scribendō","scribendō"]]}];
+GRAMMAR_PAGES["gerundive-0"].tables=[{title:"A gerundivum egyezik a főnévvel",columns:["Nem","Egyes szám","Példa"],rows:[["Hímnem","scribendus","liber scribendus"],["Nőnem","scribenda","littera scribenda"],["Semlegesnem","scribendum","verbum scribendum"]]}];
+
 function uniqueKeys(a){return Array.from(new Set((a||[]).filter(Boolean)))}
 function uniqueSentenceList(a){var seen={};return (a||[]).filter(function(s){var k=typeof s==="number"?"#"+s:s&&s.latin?normalizedSentence(s.latin):JSON.stringify(s);if(seen[k])return false;seen[k]=true;return true})}
 function addBankExamples(groupKey){var g=GROUPS[groupKey],samples=BANK_SENTENCES[groupKey]||[];if(!g)return;g.lessons.forEach(function(item,i){var pool=samples.length?samples:[];item.sentences=uniqueSentenceList(pool.concat(item.sentences||[]));if(pool.length&&(!item.example||item.example.indexOf("—")==-1))item.example=pool[i%pool.length].latin+" — "+pool[i%pool.length].translation})}
@@ -812,7 +915,7 @@ var currentGroupKey=null;
 function showDetailChrome(show){$("appHeader").hidden=show;$("mainNav").hidden=show}
 var LEARNING_PATH=["plural","accusative","verbs","genitive","dative","ablative","secondDeclension","thirdDeclension","thirdConjugation","fourthDeclension","fifthDeclension","past","future"];
 function groupMastered(key){var group=GROUPS[key];return !!group&&group.lessons.length>0&&group.lessons.every(function(_,i){return Number(st.groupScores&&st.groupScores[key+"-"+i])>=100})}
-function isGroupUnlocked(key){var pos=LEARNING_PATH.indexOf(key);return pos>=0&&(pos===0||groupMastered(LEARNING_PATH[pos-1]))}
+function isGroupUnlocked(key){if(GROUPS[key]&&GROUPS[key].independent)return true;var pos=LEARNING_PATH.indexOf(key);return pos>=0&&(pos===0||groupMastered(LEARNING_PATH[pos-1]))}
 function isGroupLessonUnlocked(key,index){return index===0?isGroupUnlocked(key):Number(st.groupScores&&st.groupScores[key+"-"+(index-1)])>=100}
 function openGroup(key){var g=GROUPS[key];if(!g||!isGroupUnlocked(key))return;currentGroupKey=key;$("courseMap").hidden=true;$("lessonPage").hidden=true;$("groupPage").hidden=false;$("groupTitle").textContent=g.name;showDetailChrome(true);var root=$("groupLessons");root.innerHTML="";g.lessons.forEach(function(item,i){var b=document.createElement("button");b.className="group-lesson";b.disabled=!isGroupLessonUnlocked(key,i);b.setAttribute("aria-label",(i+1)+". lecke: "+item.title);var orb=document.createElement("span");orb.className="group-orb";orb.style.setProperty("--topic",g.color);orb.setAttribute("data-num",String(11+i));orb.textContent="▤";var copy=document.createElement("span");copy.className="group-copy";var title=document.createElement("strong");title.textContent=(i+1)+". lecke";var subtitle=document.createElement("span");subtitle.textContent=item.title;var example=document.createElement("em");example.textContent=item.example;copy.appendChild(title);copy.appendChild(subtitle);copy.appendChild(example);var status=document.createElement("span"),score=Number(st.groupScores&&st.groupScores[key+"-"+i])||0;status.className="group-status"+(score>=100?" complete":"");status.textContent=score>=100?"✓":"★";status.setAttribute("aria-label",score>=100?"100%-os eredmény":"Még nincs 100%-os eredmény");b.appendChild(orb);b.appendChild(copy);b.appendChild(status);b.onclick=function(){openLesson(item.lesson,item,i)};root.appendChild(b)})}
 function closeGroup(){currentGroupKey=null;$("groupPage").hidden=true;$("courseMap").hidden=false;showDetailChrome(false);renderCourse()}
@@ -876,7 +979,7 @@ function makeTasks(l,item,index){
  for(var ri=0;ri<3;ri++){var rq=rulePool[ri%rulePool.length];if(rq)tasks.push({type:"grammar",check:rq})}
  var formPool=content.forms&&content.forms.length?content.forms:(INFLECTION_BANK[key]||[]);if(!formPool.length)formPool=INFLECTION_BANK["core-0"]||[];
  var inflectionKeys=(typeof availableWords==="function"?availableWords():W).map(function(w){return Array.isArray(w)?w[0]:w}),usedInflectionKeys=[];
- for(var fi=0;fi<6;fi++){var fd=bankInflectionData(formPool[fi%formPool.length],inflectionKeys,usedInflectionKeys);if(fd)tasks.push({type:"inflection",data:fd})}
+ if(content.taskMode!=="syntax"){for(var fi=0;fi<6;fi++){var fd=bankInflectionData(formPool[fi%formPool.length],inflectionKeys,usedInflectionKeys);if(fd)tasks.push({type:"inflection",data:fd})}}
  var sentencePool=content.sentences&&content.sentences.length?content.sentences:(l.sentences||CORE_SENTENCES[index%8]||[]);
  if(typeof sentencePool==="number")sentencePool=CORE_SENTENCES[index%8]||[sentencePool];if(!sentencePool.length)sentencePool=CORE_SENTENCES[index%8]||[0,1,2];var sentenceOptions=shuf(sentencePool.slice());
  for(var si=0;si<3;si++){var sn=sentenceOptions[si%sentenceOptions.length];if(typeof sn==="number")tasks.push({type:"sentence",index:sn});else if(sn)tasks.push({type:"sentence",sentence:sn})}
