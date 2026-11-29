@@ -31,18 +31,20 @@ function checkPackagedCourse() {
     const nextSession = pickPracticeSentences(introductoryExamples, 3);
     check(nextSession.every(s => !firstSession.includes(s)), "Restarted lesson reused a recent prompt");
 
-    const topics = TOPICS.filter(t => t.group);
+    const topics = TOPICS.filter(t => t.group || (typeof t.lesson === "number" && t.route !== "review"));
     // Unlock the existing sequence in this temporary profile, then navigate using the normal controls.
     Object.entries(GROUPS).forEach(([key, group]) =>
       group.lessons.forEach((_, i) => { st.groupScores[key + "-" + i] = 100; }));
+    C.lessons.forEach((_, i) => { st.lessonsDone[i] = true; });
     let lessonCount = 0;
     for (const topic of topics) {
       renderCourse();
       const card = Array.from(document.querySelectorAll("#topicGrid button")).find(b => b.querySelector(".topic-name").textContent === topic.name);
       check(card && !card.disabled, "Cannot open " + topic.name);
       card.click();
-      for (const [i, lesson] of GROUPS[topic.group].lessons.entries()) {
-        document.querySelectorAll("#groupLessons button")[i].click();
+      const lessons = topic.group ? GROUPS[topic.group].lessons : [C.lessons[topic.lesson]];
+      for (const [i, lesson] of lessons.entries()) {
+        if (topic.group) document.querySelectorAll("#groupLessons button")[i].click();
         $("grammarOpen").click();
         check(lesson.sentences.length >= 3 && lesson.sentences.every(s => records.has(s)), "Incomplete bank for " + lesson.title);
         check(lesson.sentences.some(s => $("grammarContent").textContent.includes(s.latin)), "Missing preview in " + lesson.title);
