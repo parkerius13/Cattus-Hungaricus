@@ -40,15 +40,19 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Felis_Magyar.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions Felis_Magyar.apk | tee permissions.txt
           ! grep -q 'uses-permission:' permissions.txt
+      - name: Check lesson and practice banks in the packaged app
+        run: |
+          unzip -p Felis_Magyar.apk assets/www/index.html > "$RUNNER_TEMP/felis-index.html"
+          node scripts/check-course-banks.mjs "$RUNNER_TEMP/felis-index.html"
       - name: Publish APK to repository downloads
         run: |
           mkdir -p downloads
-          cp Felis_Magyar.apk downloads/Felis_Magyar_v1.51.apk
+          cp Felis_Magyar.apk downloads/Felis_Magyar_v1.52.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase origin main
-          git add downloads/Felis_Magyar_v1.51.apk
-          git commit -m "Publish Felis Magyar 1.51 APK"
+          git add downloads/Felis_Magyar_v1.52.apk
+          git commit -m "Publish Felis Magyar 1.52 APK"
           git push
       - uses: actions/upload-artifact@v4
         with:
