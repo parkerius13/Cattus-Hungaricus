@@ -699,6 +699,7 @@ GROUPS.gerundive=syntaxGroup("Gerundivum","#c2185b",[
  {name:"Gerundium",icon:"Ger.",color:"#8523a8",group:"gerund"},
  {name:"Gerundivum",icon:"Geriv.",color:"#c2185b",group:"gerundive"}
 ].forEach(function(t){TOPICS.push(t)});
+ADVANCED_SYNTAX_KEYS.forEach(function(k){GROUPS[k].lessons.forEach(function(item,i){var shared=[];(item.sentences||[]).forEach(function(sample){var bank=BANK_SENTENCES.verbs.filter(function(x){return normalizedSentence(x.latin)===normalizedSentence(sample.latin)})[0];if(!bank){sample.syntaxGroup=k;sample.syntaxLesson=i;sample.minLevel=5;BANK_SENTENCES.verbs.push(sample);bank=sample}else if(!bank.syntaxGroup){bank.syntaxGroup=k;bank.syntaxLesson=i;bank.minLevel=5}shared.push(bank)});item.sentences=shared})});
 ADVANCED_SYNTAX_KEYS.forEach(function(k){GROUPS[k].lessons.forEach(function(item,i){GRAMMAR_PAGES[k+"-"+i]={intro:[item.grammar],tables:[],examples:item.sentences.map(function(x){return x.latin+" — "+x.translation})}})});
 
 
@@ -711,7 +712,7 @@ GRAMMAR_PAGES["gerundive-0"].tables=[{title:"A gerundivum egyezik a főnévvel",
 
 function uniqueKeys(a){return Array.from(new Set((a||[]).filter(Boolean)))}
 function uniqueSentenceList(a){var seen={};return (a||[]).filter(function(s){var k=typeof s==="number"?"#"+s:s&&s.latin?normalizedSentence(s.latin):JSON.stringify(s);if(seen[k])return false;seen[k]=true;return true})}
-function addBankExamples(groupKey){var g=GROUPS[groupKey],samples=BANK_SENTENCES[groupKey]||[];if(!g)return;g.lessons.forEach(function(item,i){var pool=samples.length?samples:[];item.sentences=uniqueSentenceList(pool.concat(item.sentences||[]));if(pool.length&&(!item.example||item.example.indexOf("—")==-1))item.example=pool[i%pool.length].latin+" — "+pool[i%pool.length].translation})}
+function addBankExamples(groupKey){var g=GROUPS[groupKey],samples=BANK_SENTENCES[groupKey]||[];if(!g)return;g.lessons.forEach(function(item,i){var pool=samples.filter(function(x){return !x.syntaxGroup});item.sentences=uniqueSentenceList(pool.concat(item.sentences||[]));if(pool.length&&(!item.example||item.example.indexOf("—")==-1))item.example=pool[i%pool.length].latin+" — "+pool[i%pool.length].translation})}
 ["plural","accusative","verbs","genitive","dative","ablative","secondDeclension","thirdDeclension","fourthDeclension","fifthDeclension"].forEach(addBankExamples);
 // The first-declension paradigms are taught in the opening case topics; no separate topic card is added.
 ["plural","accusative","verbs","genitive","dative","ablative"].forEach(function(key){var g=GROUPS[key];if(!g)return;g.lessons.forEach(function(item){item.words=uniqueKeys(DECLENSION_WORDS[1].concat((item.words||[]).filter(function(k){return declensionForKey(k)<=1})))})});
@@ -907,7 +908,7 @@ INFLECTION_BANK["dative-2"]=DATIVE_WORDS.map(function(w,i){var plural=i%2===1,an
 var CORE_SENTENCES={0:[0,11],1:[0,8],2:[3,18],3:[6,16],4:[0,20],5:[7,12],6:[4,23],7:[20,22]};
 // Add bank sentences to the sentence builder, but reveal each declension only after it is learned.
 SENTENCE_MIN_LEVEL=S.map(function(){return 0});
-function addSentenceBuilderItems(samples,level){(samples||[]).forEach(function(s){var key=normalizedSentence(s.latin);if(S.some(function(old){return normalizedSentence(old[1])===key}))return;S.push([s.translation,s.latin]);SENTENCE_WORDS.push(s.words.slice());SENTENCE_MIN_LEVEL.push(level||1)})}
+function addSentenceBuilderItems(samples,level){(samples||[]).forEach(function(s){var key=normalizedSentence(s.latin),found=S.findIndex(function(old){return normalizedSentence(old[1])===key});if(found>=0){if(s.minLevel)SENTENCE_MIN_LEVEL[found]=Math.max(SENTENCE_MIN_LEVEL[found]||1,s.minLevel);return}S.push([s.translation,s.latin]);SENTENCE_WORDS.push(s.words.slice());SENTENCE_MIN_LEVEL.push(s.minLevel||level||1)})}
 var SENTENCE_LEVEL_BY_GROUP={firstDeclension:1,plural:1,accusative:1,verbs:1,genitive:1,dative:1,ablative:1,secondDeclension:2,thirdDeclension:3,fourthDeclension:4,fifthDeclension:5};
 Object.keys(BANK_SENTENCES).forEach(function(key){addSentenceBuilderItems(BANK_SENTENCES[key],SENTENCE_LEVEL_BY_GROUP[key]||1)});
 DATIVE_SENTENCES.forEach(function(samples){addSentenceBuilderItems(samples,1)});
