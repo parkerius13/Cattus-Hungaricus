@@ -47,12 +47,12 @@ jobs:
       - name: Publish APK to repository downloads
         run: |
           mkdir -p downloads
-          cp Felis_Magyar.apk downloads/Felis_Magyar_v1.52.apk
+          cp Felis_Magyar.apk downloads/Felis_Magyar_v1.53.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add downloads/Felis_Magyar_v1.52.apk
+          git add downloads/Felis_Magyar_v1.53.apk
           if ! git diff --cached --quiet; then
-            git commit -m "Publish Felis Magyar 1.52 APK"
+            git commit -m "Publish Felis Magyar 1.53 APK"
             git push origin HEAD:main
           fi
       - uses: actions/upload-artifact@v4

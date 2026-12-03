@@ -14,6 +14,19 @@ function checkPackagedCourse() {
   try {
     const records = new Set(SENTENCE_BANK);
     check(WORD_BY_KEY.size === WORD_BANK.length, "Duplicate word key");
+    document.querySelector('[data-open="szotar"]').click();
+    check(!$("szotar").hidden && dictionaryMatches.length === WORD_BANK.length, "Shared dictionary failed to open");
+    $("dictSearch").value = "corporis";
+    $("dictSearch").dispatchEvent(new Event("input"));
+    check($("dictList").textContent.includes("test"), "Dictionary genitive lookup failed");
+    $("dictLevel").value = "E";
+    $("dictSearch").value = "occido";
+    $("dictLevel").dispatchEvent(new Event("change"));
+    check(dictionaryMatches.length === 2, "Advanced homonyms were merged");
+    $("dictSearch").value = "szövetség";
+    $("dictSearch").dispatchEvent(new Event("input"));
+    check($("dictList").textContent.includes("foedus"), "Hungarian lookup failed");
+    showPanel("tanulas");
     check(new Set(SENTENCE_BANK.map(s => normalizedSentence(s.latin))).size === records.size, "Duplicate sentence");
     SENTENCE_BANK.forEach(s => check(s.words.every(key => WORD_BY_KEY.has(key)), "Unknown word in " + s.latin));
     check(nounForm(WORD_BY_KEY.get("induciae"), "gen", false) === "", "Induciae must be plural");
