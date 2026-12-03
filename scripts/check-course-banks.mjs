@@ -29,6 +29,8 @@ function checkPackagedCourse() {
     showPanel("tanulas");
     check(new Set(SENTENCE_BANK.map(s => normalizedSentence(s.latin))).size === records.size, "Duplicate sentence");
     SENTENCE_BANK.forEach(s => check(s.words.every(key => WORD_BY_KEY.has(key)), "Unknown word in " + s.latin));
+    const covered = new Set(SENTENCE_BANK.flatMap(s => s.words));
+    check(WORD_BANK.every(w => covered.has(w.key)), "A dictionary entry has no sentence");
     check(nounForm(WORD_BY_KEY.get("induciae"), "gen", false) === "", "Induciae must be plural");
     check(normalizedForm(nounForm(WORD_BY_KEY.get("littera"), "dat", true)) === "litteris", "Plural dative of littera");
     const used = new Set();
@@ -59,15 +61,19 @@ function checkPackagedCourse() {
       for (const [i, lesson] of lessons.entries()) {
         if (topic.group) document.querySelectorAll("#groupLessons button")[i].click();
         $("grammarOpen").click();
-        check(lesson.sentences.length >= 3 && lesson.sentences.every(s => records.has(s)), "Incomplete bank for " + lesson.title);
+        check(lesson.sentences.length >= 6 && lesson.sentences.every(s => records.has(s)), "Incomplete bank for " + lesson.title);
         check(lesson.sentences.some(s => $("grammarContent").textContent.includes(s.latin)), "Missing preview in " + lesson.title);
         $("grammarBack").click();
         $("lessonStart").click();
         const tasks = lessonSession.tasks;
         const sentences = tasks.filter(t => t.type === "sentence");
-        check(sentences.length === 3 && new Set(sentences.map(t => t.sentence)).size === 3, "Repeated prompt in " + lesson.title);
-        check(sentences.every(t => lesson.sentences.includes(t.sentence)), "Lesson bypassed the bank in " + lesson.title);
-        check(tasks.length === 15, "Wrong exercise count in " + lesson.title);
+        const translations = tasks.filter(t => t.type === "translation");
+        const written = sentences.concat(translations);
+        const expected = {word:3, grammar:3, inflection:6, sentence:3, translation:3};
+        check(tasks.length === 18 && Object.entries(expected).every(([type, count]) =>
+          tasks.filter(t => t.type === type).length === count), "Wrong exercise mix in " + lesson.title);
+        check(new Set(written.map(t => t.sentence)).size === 6, "Repeated prompt in " + lesson.title);
+        check(written.every(t => lesson.sentences.includes(t.sentence)), "Lesson bypassed the bank in " + lesson.title);
         lessonSession.at = tasks.indexOf(sentences[0]);
         renderTask();
         const sample = sentences[0].sentence;
@@ -75,6 +81,23 @@ function checkPackagedCourse() {
         $("taskInput").value = sample.latin;
         checkSentence();
         check($("taskInput").disabled, "Correct answer rejected in " + lesson.title);
+        for (const [j, task] of translations.entries()) {
+          lessonSession.at = tasks.indexOf(task);
+          renderTask();
+          check($("taskDetail").textContent === task.sentence.latin && $("taskDictionary").hidden, "Wrong translation prompt");
+          const before = lessonSession.firstTryCorrect;
+          $("taskActions").firstElementChild.click();
+          check(!$("taskInput").disabled && !$("taskFeedback").textContent.includes(task.sentence.translation), "Blank translation revealed answer");
+          $("taskInput").value = j === 0 ? task.sentence.translation.toUpperCase() + "  !" : "Saját megfogalmazás";
+          $("taskActions").firstElementChild.click();
+          if (j) {
+            check($("taskFeedback").textContent.includes(task.sentence.translation) && $("taskInput").value === "Saját megfogalmazás", "Missing comparison");
+            $("taskActions").children[j - 1].click();
+          }
+          check(task.graded && lessonSession.firstTryCorrect === before + (j < 2 ? 1 : 0), "Translation score incorrect");
+          gradeTranslation(task, true);
+          check(lessonSession.firstTryCorrect === before + (j < 2 ? 1 : 0), "Translation counted twice");
+        }
         backToCourse();
         lessonCount++;
       }
@@ -86,6 +109,21 @@ function checkPackagedCourse() {
     check(solved, "Builder rejected a shared example");
     $("snext").click();
     check(activeSentence !== previous && records.has(activeSentence), "Builder did not advance");
+    showPanel("szotar");
+    $("dictLevel").value = "";
+    $("dictSearch").value = "corporis";
+    $("dictSearch").dispatchEvent(new Event("input"));
+    $("dictList").querySelector("button").click();
+    check(!$("mondatok").hidden && activeSentence.words.includes("corpus"), "Dictionary did not open a matching exercise");
+    $("sentenceFocus").value = "lyra";
+    $("sentenceSearch").requestSubmit();
+    check(activeSentence.words.includes("lyra"), "Exam word missing in builder search");
+    $("sentenceFocus").value = "zzzzzz";
+    $("sentenceSearch").requestSubmit();
+    check(!activeSentence && $("scheck").disabled, "Missing empty search state");
+    $("sentenceFocus").value = "";
+    $("sentenceSearch").requestSubmit();
+    check(!!activeSentence && !$("scheck").disabled, "Builder did not recover from empty search");
     report.dataset.bankCheck = "ok";
     report.dataset.detail = [WORD_BANK.length + " words", records.size + " examples", lessonCount + " lessons"].join(", ");
   } catch (error) {

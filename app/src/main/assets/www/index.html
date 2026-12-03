@@ -98,6 +98,9 @@ section#tanulas{padding-top:8px}
 .group-heading{display:flex;align-items:center;gap:22px;min-height:60px;margin:0 4px 24px}.group-heading h2{font-size:23px;font-style:italic;font-weight:800;margin:0}.group-back{border:0;background:transparent;color:var(--accent);font-size:36px;line-height:1;padding:0 4px;cursor:pointer}.group-lessons{display:flex;flex-direction:column;gap:20px}.group-lesson{display:flex;align-items:center;gap:20px;width:100%;min-height:158px;padding:20px 24px;border:0;border-radius:20px;background:#fff;color:var(--ink);text-align:left;box-shadow:0 5px 18px rgba(30,20,25,.055);cursor:pointer}.group-lesson:disabled{opacity:.48;cursor:default}.group-orb{position:relative;display:grid;place-items:center;flex:none;width:96px;height:96px;border-radius:50%;background:var(--topic,#c2185b);color:#fff;font-size:39px}.group-orb:after{content:attr(data-num);position:absolute;right:-2px;top:4px;min-width:34px;height:34px;padding:3px;border-radius:18px;background:#fff;color:#303030;font-size:17px;text-align:center}.group-copy{flex:1;min-width:0}.group-copy strong{display:block;font-size:20px;line-height:1.3}.group-copy span{display:block;font-size:18px;line-height:1.35;margin-top:10px}.group-copy em{display:block;color:#858585;font-size:16px;margin-top:8px}.group-status{flex:none;color:#f5b900;font-size:31px}.group-status.complete{color:var(--ok)}.group-empty{padding:24px;color:var(--muted);text-align:center}.sentence-dictionary{margin:12px 0;padding:12px 14px;border-radius:12px;background:#f6e9ed;color:#51454a;font-size:14px;line-height:1.55}.vocab-form{display:block;color:var(--muted);font-size:12px;line-height:1.4}
 @media(max-width:420px){.group-lesson{gap:16px;min-height:142px;padding:16px}.group-orb{width:84px;height:84px}.group-copy strong{font-size:18px}.group-copy span{font-size:16px}.group-copy em{font-size:14px}}
 
+.dictionary-lemma{border:0;background:transparent;color:var(--accent);font:bold 1em Georgia,serif;text-align:left;text-decoration:underline;padding:4px 0;cursor:pointer}
+#sentenceSearch input{width:auto;min-width:9em;flex:1}
+#sentenceSearch .btn{width:auto}
 </style>
 </head>
 <body>
@@ -124,7 +127,7 @@ section#tanulas{padding-top:8px}
   <div class="card"><h3>Szókincs</h3><div class="vocab-list" id="lessonWords"></div></div>
  </div>
  <div id="grammarPage" hidden><div class="group-heading"><button class="group-back" id="grammarBack" aria-label="Vissza a leckéhez">←</button><h2 id="grammarTitle"></h2></div><div id="grammarContent" class="grammar-content"></div></div>
- <div class="card lesson-exercise" id="lessonExercise" hidden><div class="exercise-topbar"><button id="exerciseBack" type="button" aria-label="Kilépés a feladatból">←</button><strong id="exerciseTitle">Gyakorlófeladat</strong></div><p class="sub" id="lessonStep"></p><div class="bar"><i id="lessonBar"></i></div><h3 id="taskPrompt"></h3><p class="latin-prompt" id="taskDetail"></p><p class="sentence-dictionary" id="taskDictionary" hidden></p><div id="taskOptions"></div><input id="taskInput" class="answer-input" type="text" maxlength="120" placeholder="Írd be a latin mondatot" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" hidden><p class="fb" id="taskFeedback" aria-live="polite"></p><div class="row" id="taskActions"></div></div>
+ <div class="card lesson-exercise" id="lessonExercise" hidden><div class="exercise-topbar"><button id="exerciseBack" type="button" aria-label="Kilépés a feladatból">←</button><strong id="exerciseTitle">Gyakorlófeladat</strong></div><p class="sub" id="lessonStep"></p><div class="bar"><i id="lessonBar"></i></div><h3 id="taskPrompt"></h3><p class="latin-prompt" id="taskDetail"></p><p class="sentence-dictionary" id="taskDictionary" hidden></p><div id="taskOptions"></div><input id="taskInput" class="answer-input" type="text" maxlength="500" placeholder="Írd be a latin mondatot" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" hidden><p class="fb" id="taskFeedback" aria-live="polite"></p><div class="row" id="taskActions"></div></div>
  <div class="card lesson-complete" id="lessonComplete" hidden><div class="complete-mark">✓</div><h2>Lecke kész!</h2><p id="completeText"></p><button class="btn fill" id="completeBack">Vissza a tanulási úthoz</button></div>
 </div></section>
 <section id="ragozas" hidden>
@@ -147,8 +150,12 @@ section#tanulas{padding-top:8px}
 </section>
 
 <section id="mondatok" hidden>
-  <div class="card"><h2>Fordítsd latinra</h2><p class="note">Írd be a latin mondatot. A szórend szabad; a szóalakok és a ragok számítanak.</p>
-  <p class="hu" id="sq" style="font-size:22px;margin:10px 0"></p><p class="sentence-dictionary" id="sentenceDictionary"></p><input id="sinput" class="answer-input" type="text" maxlength="120" placeholder="Írd be a latin mondatot" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">
+  <div class="card"><h2>Fordítsd latinra</h2>
+  <label for="sentenceScope">Melyik mondatokból gyakorolsz?</label>
+  <select id="sentenceScope" class="answer-input"><option value="course">A tanult szintem</option><option value="all">Teljes szóbank</option></select>
+  <form id="sentenceSearch"><label for="sentenceFocus">Szó keresése a mondatokban</label><div class="row"><input id="sentenceFocus" class="answer-input" type="search" placeholder="Latin szó vagy magyar jelentés" autocomplete="off"><button type="submit" class="btn">Keresés</button></div></form>
+  <p class="note" id="sentenceMatches" aria-live="polite"></p>
+  <p class="hu" id="sq" style="font-size:22px;margin:10px 0"></p><p class="sentence-dictionary" id="sentenceDictionary"></p><input id="sinput" class="answer-input" type="text" maxlength="500" placeholder="Írd be a latin mondatot" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">
   <div class="row"><button class="btn" id="sclear">Törlés</button><button class="btn fill" id="scheck">Ellenőrzés</button></div>
   <p class="fb" id="sfb" aria-live="polite"></p><button class="btn fill" id="snext" style="margin-top:8px;display:none">Következő mondat</button></div>
 </section>
@@ -165,6 +172,7 @@ section#tanulas{padding-top:8px}
 <section id="szotar" hidden>
  <div class="card">
   <h2>Latin–magyar szótár</h2>
+  <p class="note">Koppints a latin szótári alakra, ha a szót mondatban szeretnéd gyakorolni.</p>
   <label for="dictSearch">Latin szó, szótári alak vagy magyar jelentés</label>
   <input class="answer-input" type="search" id="dictSearch" placeholder="pl. corporis vagy test" autocomplete="off">
   <label for="dictLevel">Szókincs</label>
@@ -1557,7 +1565,463 @@ var SENTENCE_BANK = [
   {"latin": "Puellae in cūriā sunt", "translation": "A lányok a kúriában vannak.", "words": ["puella", "in", "curia", "sum"], "tags": ["plural-1", "verbs-1", "ablative", "core-5", "core-6", "core-9"], "level": 0},
   {"latin": "Agricola in villā est", "translation": "A földműves a vidéki házban van.", "words": ["agricola", "in", "villa", "sum"], "tags": ["plural-1", "verbs-1", "ablative", "core-5", "core-6", "core-9"], "level": 0},
   {"latin": "Ad pācem servandam lēgātī veniunt", "translation": "A követek a béke megőrzésére jönnek.", "words": ["ad + acc.", "pax", "servo", "legatus", "venio"], "tags": ["gerundive-0", "verbs"], "level": 5, "gaps": [["pācem", "pax"], ["servandam", "servo"]]},
-  {"latin": "Ad pactum faciendum rēx venit", "translation": "A király azért jön, hogy egyezséget kössön.", "words": ["ad + acc.", "pactum", "facio", "rex", "venio"], "tags": ["gerundive-0", "verbs"], "level": 5, "gaps": [["pactum", "pactum"], ["faciendum", "facio"]]}
+  {"latin": "Ad pactum faciendum rēx venit", "translation": "A király azért jön, hogy egyezséget kössön.", "words": ["ad + acc.", "pactum", "facio", "rex", "venio"], "tags": ["gerundive-0", "verbs"], "level": 5, "gaps": [["pactum", "pactum"], ["faciendum", "facio"]]},
+  {"latin": "Puellae fabulas narrant.", "translation": "A lányok történeteket mesélnek.", "words": ["puella", "fabula", "narro"], "tags": ["plural-0", "plural-2", "accusative-1", "verbs-0", "core-0", "exam-0"], "level": 0, "exam": "K"},
+  {"latin": "Poetae deas salutant.", "translation": "A költők köszöntik az istennőket.", "words": ["poeta", "dea", "saluto"], "tags": ["plural-0", "plural-2", "accusative-1", "verbs-0", "core-8", "exam-0"], "level": 0, "exam": "K"},
+  {"latin": "Familiae in insula habitant.", "translation": "A családok a szigeten laknak.", "words": ["familia", "in", "insula", "habito"], "tags": ["plural-2", "ablative", "core-10", "exam-1"], "level": 0, "exam": "E"},
+  {"latin": "Ara deae antiqua est.", "translation": "Az istennő oltára régi.", "words": ["ara", "dea", "antiquus", "sum"], "tags": ["genitive", "verbs-2", "core-0", "exam-1"], "level": 0, "exam": "E"},
+  {"latin": "Poetae beati sunt.", "translation": "A költők boldogok.", "words": ["poeta", "beatus", "sum"], "tags": ["verbs-1", "plural-1", "core-9", "exam-0"], "level": 0, "exam": "K"},
+  {"latin": "Insulae pulchrae sunt.", "translation": "A szigetek szépek.", "words": ["insula", "pulcher", "sum"], "tags": ["plural-1", "verbs-1", "exam-0"], "level": 0, "exam": "K"},
+  {"latin": "Poeta, patriam lauda!", "translation": "Költő, dicsérd a hazádat!", "words": ["poeta", "patria", "laudo"], "tags": ["verbs-3", "exam-0"], "level": 0, "exam": "K"},
+  {"latin": "Filia, fabulam narra!", "translation": "Lányom, mesélj egy történetet!", "words": ["filia", "fabula", "narro"], "tags": ["verbs-3", "exam-0"], "level": 0, "exam": "K"},
+  {"latin": "Poeta deae coronam donat.", "translation": "A költő koszorút ajándékoz az istennőnek.", "words": ["poeta", "dea", "corona", "dono"], "tags": ["dative-0", "dative-2", "accusative-0", "exam-1"], "level": 0, "exam": "E"},
+  {"latin": "Agricola poetis uvas portat.", "translation": "A földműves szőlőfürtöket visz a költőknek.", "words": ["agricola", "poeta", "uva", "porto"], "tags": ["dative-1", "dative-2", "accusative-1", "exam-1"], "level": 0, "exam": "E"},
+  {"latin": "Poetae in via cantabant.", "translation": "A költők az úton énekeltek.", "words": ["poeta", "in", "via", "canto"], "tags": ["past", "core-7", "exam-0"], "level": 1, "exam": "K"},
+  {"latin": "Nauta insulam novam videbit.", "translation": "A hajós új szigetet fog látni.", "words": ["nauta", "insula", "novus", "video"], "tags": ["future", "exam-1"], "level": 1, "exam": "E"},
+  {"latin": "Poeta fabulam narrabit.", "translation": "A költő el fog mesélni egy történetet.", "words": ["poeta", "fabula", "narro"], "tags": ["future", "exam-0"], "level": 1, "exam": "K"},
+  {"latin": "A poetis absum, sed ad aram adeo.", "translation": "Távol vagyok a költőktől, de odamegyek az oltárhoz.", "words": ["a", "poeta", "absum", "sed", "ad + acc.", "ara", "adeo"], "tags": ["exam-1"], "level": 1, "exam": "E"},
+  {"latin": "Consul adest et pacem petit.", "translation": "A consul jelen van, és békét kér.", "words": ["consul", "adsum", "et", "pax", "peto"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Amor, ait poeta, animum movet.", "translation": "A szeretet, mondja a költő, megindítja a lelket.", "words": ["amor", "aio", "poeta", "animus", "moveo"], "tags": ["exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Estne hoc animal avis an bos?", "translation": "Ez az állat madár vagy szarvasmarha?", "words": ["sum", "-ne", "hic", "animal", "avis", "an", "bos"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Portam altam aperire non audeo.", "translation": "Nem merem kinyitni a magas kaput.", "words": ["porta", "altus", "aperio", "non", "audeo"], "tags": ["exam-1"], "level": 1, "exam": "E"},
+  {"latin": "Augur aves bis numerat.", "translation": "A madárjós kétszer számolja meg a madarakat.", "words": ["augur", "avis", "bis", "numero"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Benignus amicus brevem epistulam scribit.", "translation": "A jóindulatú barát rövid levelet ír.", "words": ["benignus", "amicus", "brevis", "epistula", "scribo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Arma militis in campum cadunt.", "translation": "A katona fegyverei a mezőre esnek.", "words": ["arma", "miles", "in", "campus", "cado"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Canis ad castra currit.", "translation": "A kutya a táborhoz fut.", "words": ["canis", "ad + acc.", "castra", "curro"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Poeta in Capitolio carmen canit.", "translation": "A költő a Capitoliumon verset énekel.", "words": ["poeta", "in", "capitolium", "carmen", "cano"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Caput ad caelum tollimus.", "translation": "Az ég felé emeljük a fejünket.", "words": ["caput", "ad + acc.", "caelum", "tollo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Pastor cani carnem praebet.", "translation": "A pásztor húst ad a kutyának.", "words": ["pastor", "canis", "caro", "praebeo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Centum cives sententiam consulis laudant.", "translation": "Száz polgár dicséri a consul véleményét.", "words": ["centum", "civis", "sententia", "consul", "laudo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Consul bellum civile iniquum esse censet.", "translation": "A consul úgy véli, hogy a polgárháború igazságtalan.", "words": ["consul", "bellum", "civilis", "iniquus", "sum", "censeo"], "tags": ["aci-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Ceteri cives in foro clamare coeperunt.", "translation": "A többi polgár kiabálni kezdett a fórumon.", "words": ["ceterus", "civis", "in", "forum", "clamo", "coepi"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "De certo consilio cogitamus.", "translation": "A biztos terven gondolkodunk.", "words": ["de + abl.", "certus", "consilium", "cogito"], "tags": ["core-5", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Dux copias ante castra cogit.", "translation": "A vezér a tábor előtt gyűjti össze a csapatokat.", "words": ["dux", "copia", "ante + acc.", "castra", "cogo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Agricolae agrum communem colunt.", "translation": "A földművesek a közös földet művelik.", "words": ["agricola", "ager", "communis", "colo"], "tags": ["thirdConjugation-0", "thirdConjugation-2", "exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Turba viam complet.", "translation": "A tömeg megtölti az utat.", "words": ["turba", "via", "compleo"], "tags": ["accusative-0", "exam-1"], "level": 0, "exam": "E"},
+  {"latin": "Romulus urbem condidit.", "translation": "Romulus várost alapított.", "words": ["romulus", "urbs", "condo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Coniunx mea cornu audit.", "translation": "A házastársam hallja a kürtöt.", "words": ["coniunx", "meus", "cornu", "audio"], "tags": ["fourthDeclension", "exam-0"], "level": 4, "exam": "K"},
+  {"latin": "Corpus pueri crescit.", "translation": "A fiú teste növekszik.", "words": ["corpus", "puer", "cresco"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Populus consulēs creat.", "translation": "A nép consulokat választ.", "words": ["populus", "consul", "creo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Iudex de crimine et culpa loquitur.", "translation": "A bíró a vádról és a vétekről beszél.", "words": ["iudex", "de + abl.", "crimen", "et", "culpa", "loquor"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Puer gloriae cupidus vincere cupit.", "translation": "A dicsőségre vágyó fiú győzni akar.", "words": ["puer", "gloria", "cupidus", "vinco", "cupio"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Cur mater corpus pueri curat?", "translation": "Miért ápolja az anya a fiú testét?", "words": ["cur", "mater", "corpus", "puer", "curo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Cura patriae consulem movet.", "translation": "A haza gondja megindítja a consult.", "words": ["cura", "patria", "consul", "moveo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Currus ante templum stat.", "translation": "A szekér a templom előtt áll.", "words": ["currus", "ante + acc.", "templum", "sto"], "tags": ["fourthDeclension", "exam-0"], "level": 4, "exam": "K"},
+  {"latin": "Poetam decet deos colere.", "translation": "Illik a költőhöz, hogy tisztelje az isteneket.", "words": ["poeta", "decet", "deus", "colo"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Virtus decus civitatis est.", "translation": "Az erény a város ékessége.", "words": ["virtus", "decus", "civitas", "sum"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Miles telum dextra manu tenet.", "translation": "A katona jobb kezével tartja a dárdát.", "words": ["miles", "telum", "dexter", "manus", "teneo"], "tags": ["exam-1"], "level": 4, "exam": "E"},
+  {"latin": "Difficile est sine magistro discere.", "translation": "Nehéz tanár nélkül tanulni.", "words": ["difficilis", "sum", "sine + abl.", "magister", "disco"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Parentes liberos diligunt.", "translation": "A szülők szeretik a gyermekeiket.", "words": ["parens", "liberi", "diligo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Vir dives honore dignus est.", "translation": "A gazdag férfi méltó a tiszteletre.", "words": ["vir", "dives", "honor", "dignus", "sum"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Magister pueros de iure divino docet.", "translation": "A tanár az isteni jogról tanítja a fiúkat.", "words": ["magister", "puer", "de + abl.", "ius", "divinus", "doceo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Miles dolet et de dolore loquitur.", "translation": "A katona szenved, és a fájdalmáról beszél.", "words": ["miles", "doleo", "et", "de + abl.", "dolor", "loquor"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Duo pueri sub arbore dormiunt.", "translation": "Két fiú alszik a fa alatt.", "words": ["duo", "puer", "sub + acc./abl.", "arbor", "dormio"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Post durum laborem otium dulce est.", "translation": "A kemény munka után édes a pihenés.", "words": ["post + acc.", "durus", "labor", "otium", "dulcis", "sum"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Erramus, ergo eo non imus.", "translation": "Eltévedünk, ezért nem megyünk oda.", "words": ["erro", "ergo", "eo (határozószó)", "non", "eo"], "tags": ["exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Et poeta et magister fabulam facilem legunt.", "translation": "A költő is és a tanár is elolvassa a könnyű történetet.", "words": ["et... et ...", "poeta", "magister", "fabula", "facilis", "lego"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Fama familiae per urbem volat.", "translation": "A család híre végigszáll a városon.", "words": ["fama", "familia", "per + acc.", "urbs", "volo (volare)"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Fas est deos orare.", "translation": "Szabad az istenekhez imádkozni.", "words": ["fas", "sum", "deus", "oro"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Fatum regis felix fuit.", "translation": "A király sorsa szerencsés volt.", "words": ["fatum", "rex", "felix", "sum"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Miles ferrum in terram condit.", "translation": "A katona a vasat a földbe rejti.", "words": ["miles", "ferrum", "in", "terra", "condo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Bellum finitur et pax fit.", "translation": "A háború véget ér, és béke lesz.", "words": ["bellum", "finio", "et", "pax", "fio"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Venti arbores frangunt.", "translation": "A szelek fákat törnek ketté.", "words": ["ventus", "arbor", "frango"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Hostes ex urbe fugiunt.", "translation": "Az ellenségek elmenekülnek a városból.", "words": ["hostis", "ex", "urbs", "fugio"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "De futura victoria cogito.", "translation": "A jövendő győzelemre gondolok.", "words": ["de + abl.", "futurus", "victoria", "cogito"], "tags": ["firstDeclension", "exam-0"], "level": 1, "exam": "K"},
+  {"latin": "Gemini victoria gaudent.", "translation": "Az ikrek örülnek a győzelemnek.", "words": ["gemini", "victoria", "gaudeo"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Haec gens bellum non gerit.", "translation": "Ez a nép nem visel háborút.", "words": ["hic", "gens", "bellum", "non", "gero"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Terra multa genera frugum gignit.", "translation": "A föld sokféle terményt terem.", "words": ["terra", "multus", "genus", "frux", "gigno"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Grata sunt dona amicorum.", "translation": "Kedvesek a barátok ajándékai.", "words": ["gratus", "sum", "donum", "amicus"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Hic onus grave ponimus.", "translation": "Itt tesszük le a nehéz terhet.", "words": ["hic (határozószó)", "onus", "gravis", "pono"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Hinc via ad pontem ducit.", "translation": "Innen út vezet a hídhoz.", "words": ["hinc", "via", "ad + acc.", "pons", "duco"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Historia urbis illustris est.", "translation": "A város története híres.", "words": ["historia", "urbs", "illustris", "sum"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Ignis horribilis in silva ardet.", "translation": "Rettenetes tűz ég az erdőben.", "words": ["ignis", "horribilis", "in", "silva", "ardeo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Cur huc venistis?", "translation": "Miért jöttetek ide?", "words": ["cur", "huc", "venio"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Humanitatem huius viri nemo ignorat.", "translation": "Ennek a férfinak az emberségét mindenki ismeri.", "words": ["humanitas", "hic", "vir", "nemo", "ignoro"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Imperator militibus imperat.", "translation": "A hadvezér parancsol a katonáknak.", "words": ["imperator", "miles", "impero"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Rex impius imperium perdidit.", "translation": "Az istentelen király elvesztette a hatalmát.", "words": ["rex", "impius", "imperium", "perdo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Inde iter incipimus.", "translation": "Onnan kezdjük az utat.", "words": ["inde", "iter", "incipio"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Hostis militem interficit.", "translation": "Az ellenség megöli a katonát.", "words": ["hostis", "miles", "interficio"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Magister discipulum interrogat.", "translation": "A tanár megkérdezi a tanítványt.", "words": ["magister", "discipulus", "interrogo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Iudex forum intrat et consulem invenit.", "translation": "A bíró belép a fórumra, és megtalálja a consult.", "words": ["iudex", "forum", "intro", "et", "consul", "invenio"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Ira istius iuvenis iudicium turbat.", "translation": "Annak az ifjúnak a haragja megzavarja a tárgyalást.", "words": ["ira", "iste", "iuvenis", "iudicium", "turbo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Navis per latum mare labitur.", "translation": "A hajó a széles tengeren siklik.", "words": ["navis", "per + acc.", "latus", "mare", "labor (lābi)"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Liber levis in mensa iacet.", "translation": "A könnyű könyv az asztalon fekszik.", "words": ["liber", "levis", "in", "mensa", "iaceo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Civibus liberis in foro loqui licet.", "translation": "A szabad polgároknak szabad a fórumon beszélniük.", "words": ["civis", "liber (libera)", "in", "forum", "loquor", "licet"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Poeta linguam gentis novit.", "translation": "A költő ismeri a nép nyelvét.", "words": ["poeta", "lingua", "gens", "nosco"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Ludi populo magis placent.", "translation": "A játékok jobban tetszenek a népnek.", "words": ["ludus", "populus", "magis", "placeo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Lupa geminos in luce videt.", "translation": "A nőstény farkas meglátja az ikreket a fényben.", "words": ["lupus", "gemini", "in", "lux", "video"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Magistratus maiorum meminit.", "translation": "A tisztségviselő emlékszik az ősökre.", "words": ["magistratus", "maiores", "memini"], "tags": ["fourthDeclension", "exam-0"], "level": 4, "exam": "K"},
+  {"latin": "Malus rex in urbe manet.", "translation": "A rossz király a városban marad.", "words": ["malus", "rex", "in", "urbs", "maneo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Mens pueri mortem metuit.", "translation": "A fiú elméjét halálfélelem tölti el.", "words": ["mens", "puer", "mors", "metuo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Hospes altum montem miratur.", "translation": "A vendég csodálja a magas hegyet.", "words": ["hospes", "altus", "mons", "miror"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Misera puella modum doloris nescit.", "translation": "A szerencsétlen lány fájdalma nem ismer határt.", "words": ["miser", "puella", "modus", "dolor", "nescio"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Mortales mores maiorum servant.", "translation": "A halandók megőrzik őseik szokásait.", "words": ["mortalis", "mos", "maiores", "servo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Magna natio inter montes nascitur.", "translation": "Nagy nép születik a hegyek között.", "words": ["magnus", "natio", "inter + acc.", "mons", "nascor"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Nautae naturam loci cognoscunt.", "translation": "A hajósok megismerik a hely természetét.", "words": ["nauta", "natura", "locus", "cognosco"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Nefas est pecuniam deae rapere.", "translation": "Isteni törvénybe ütközik elrabolni az istennő pénzét.", "words": ["nefas", "sum", "pecunia", "dea", "rapio"], "tags": ["exam-1"], "level": 1, "exam": "E"},
+  {"latin": "Senator nihil negat.", "translation": "A senator semmit sem tagad.", "words": ["senator", "nihil", "nego"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Vir nobilis filium nominare non vult.", "translation": "Az előkelő férfi nem akarja megnevezni a fiát.", "words": ["vir", "nobilis", "filius", "nomino", "non", "volo"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Nolo solus nocte ambulare.", "translation": "Nem akarok egyedül sétálni éjszaka.", "words": ["nolo", "solus", "nox", "ambulo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Non solum oculos sed etiam aures habemus.", "translation": "Nemcsak szemünk van, hanem fülünk is.", "words": ["non solum..., sed etiam...", "oculus", "auris", "habeo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Num pacem odisti?", "translation": "Csak nem gyűlölöd a békét?", "words": ["num", "pax", "odi"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Omen bonum exspectare oportet.", "translation": "Meg kell várni a jó előjelet.", "words": ["omen", "bonus", "exspecto", "oportet"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Oratio consulis per orbem terrarum fertur.", "translation": "A consul beszédének híre bejárja a világot.", "words": ["oratio", "consul", "per + acc.", "orbis", "terra", "fero"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Ex parvo fonte magnum flumen oritur.", "translation": "Kis forrásból nagy folyó ered.", "words": ["ex", "parvus", "fons", "magnus", "flumen", "orior"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Poeta originem Romae canit.", "translation": "A költő Róma eredetét énekli meg.", "words": ["poeta", "origo", "roma", "cano"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Puer os aperit et verba facit.", "translation": "A fiú kinyitja a száját, és beszélni kezd.", "words": ["puer", "os", "aperio", "et", "verbum", "facio"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Canis os in terra reperit.", "translation": "A kutya csontot talál a földben.", "words": ["canis", "os (ossis)", "in", "terra", "reperio"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "In otio patris librum lego.", "translation": "Szabadidőmben apám könyvét olvasom.", "words": ["in", "otium", "pater", "liber", "lego"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Pauci milites imperatori parent.", "translation": "Kevés katona engedelmeskedik a hadvezérnek.", "words": ["paucus", "miles", "imperator", "pareo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Plebs famem patitur.", "translation": "A köznép éhínséget szenved.", "words": ["plebs", "fames", "patior"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Pius filius pietatem ostendit.", "translation": "A kötelességtudó fiú megmutatja a szülei iránti tiszteletét.", "words": ["pius", "filius", "pietas", "ostendo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Postea praetor dona parat.", "translation": "Később a praetor ajándékokat készít elő.", "words": ["postea", "praetor", "donum", "paro"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Postquam venit, primum tacuit.", "translation": "Miután megérkezett, először hallgatott.", "words": ["postquam, posteaquam", "venio", "primum", "taceo"], "tags": ["exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Grave onus bovem premit.", "translation": "A nehéz teher nyomja az ökröt.", "words": ["gravis", "onus", "bos", "premo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Princeps civis in principio loquitur.", "translation": "A vezető polgár a kezdetén szólal meg.", "words": ["princeps (principis)", "civis", "in", "principium", "loquor"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Prius disce, tum doce.", "translation": "Előbb tanulj, aztán taníts!", "words": ["prius", "disco", "tum", "doceo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Priusquam pugnamus, auxilium petimus.", "translation": "Mielőtt harcolunk, segítséget kérünk.", "words": ["priusquam", "pugno", "auxilium", "peto"], "tags": ["exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Pecuniam publicam et privatam numeramus.", "translation": "Megszámoljuk a közpénzt és a magánvagyont.", "words": ["pecunia", "publicus", "et", "privatus", "numero"], "tags": ["exam-1"], "level": 1, "exam": "E"},
+  {"latin": "Post pugnam aquam puram quaerunt.", "translation": "A csata után tiszta vizet keresnek.", "words": ["post + acc.", "pugna", "aqua", "purus", "quaero"], "tags": ["firstDeclension", "exam-0"], "level": 1, "exam": "K"},
+  {"latin": "Qualis est terra vestra?", "translation": "Milyen a földetek?", "words": ["qualis", "sum", "terra", "vester"], "tags": ["firstDeclension", "exam-0"], "level": 1, "exam": "K"},
+  {"latin": "Quando et quare venisti?", "translation": "Mikor és miért jöttél?", "words": ["quando", "et", "quare", "venio"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Quantus est numerus civium?", "translation": "Mekkora a polgárok száma?", "words": ["quantus", "sum", "numerus", "civis"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Quis pecuniam aurumque rapuit?", "translation": "Ki rabolta el a pénzt és az aranyat?", "words": ["quis", "pecunia", "aurum", "-que", "rapio"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Quo via recta ducit?", "translation": "Hová vezet az egyenes út?", "words": ["quo", "via", "rectus", "duco"], "tags": ["firstDeclension", "exam-0"], "level": 1, "exam": "K"},
+  {"latin": "Rara sunt exempla tantae virtutis.", "translation": "Ritkák az ekkora vitézség példái.", "words": ["rarus", "sum", "exemplum", "tantus", "virtus"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Romulus Romae regnabat.", "translation": "Romulus Rómában uralkodott.", "words": ["romulus", "roma", "regno"], "tags": ["past", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Romani religionem maiorum colunt.", "translation": "A rómaiak ápolják őseik vallását.", "words": ["romanus", "religio", "maiores", "colo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Rusticus in rure ridet.", "translation": "A földműves vidéken nevet.", "words": ["rusticus", "in", "rus", "rideo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Sacerdos in loco sacro sacra facit.", "translation": "A pap szent helyen áldozatot mutat be.", "words": ["sacerdos", "in", "locus", "sacer", "sacra facere"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Haec sacra per multa saecula manserunt.", "translation": "Ezek a szertartások sok évszázadon át fennmaradtak.", "words": ["hic", "sacrum", "per + acc.", "multus", "saeculum", "maneo"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Virgo trans lapidem salit.", "translation": "A hajadon átugrik a kövön.", "words": ["virgo", "trans", "lapis", "salio"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Vir sapiens multa sapit.", "translation": "A bölcs férfi sok mindent ért.", "words": ["vir", "sapiens", "multus", "sapio"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Puer se in aqua videt.", "translation": "A fiú meglátja magát a vízben.", "words": ["puer", "se", "in", "aqua", "video"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Secundus senator in senatu sedet.", "translation": "A második senator a senatusban ül.", "words": ["secundus", "senator", "in", "senatus", "sedeo"], "tags": ["fourthDeclension", "exam-0"], "level": 4, "exam": "K"},
+  {"latin": "Senex frigus sentit.", "translation": "Az öregember érzi a hideget.", "words": ["senex", "frigus", "sentio"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Servus domino libenter servit.", "translation": "A rabszolga szívesen szolgál az urának.", "words": ["servus", "dominus", "libenter", "servio"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Rex sese in aqua spectat.", "translation": "A király önmagát nézi a vízben.", "words": ["rex", "sese", "in", "aqua", "specto"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Signum dei homini simile est.", "translation": "Az isten szobra emberhez hasonlít.", "words": ["signum", "deus", "homo", "similis", "sum"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Sive rides sive doles, socius tibi adest.", "translation": "Akár nevetsz, akár bánkódsz, a szövetségesed melletted áll.", "words": ["sive... sive...", "rideo", "doleo", "socius", "tu", "adsum"], "tags": ["exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Solum unus miles sortem suam timet.", "translation": "Csak egyetlen katona fél a sorsától.", "words": ["solum", "unus", "miles", "sors", "suus", "timeo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Dum spiramus, speramus.", "translation": "Amíg lélegzünk, remélünk.", "words": ["dum", "spiro", "spero"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Consul statuit arma sumere.", "translation": "A consul úgy döntött, hogy fegyvert fog.", "words": ["consul", "statuo", "arma", "sumo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Talis vir tam multa scit!", "translation": "Az ilyen férfi olyan sokat tud!", "words": ["talis", "vir", "tam", "multus", "scio"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Via tam longa est quam altera.", "translation": "Az út éppen olyan hosszú, mint a másik.", "words": ["tam..., quam...", "via", "longus", "sum", "alter"], "tags": ["firstDeclension", "exam-0"], "level": 1, "exam": "K"},
+  {"latin": "Manus pueri lapidem tangit.", "translation": "A fiú keze megérinti a követ.", "words": ["manus", "puer", "lapis", "tango"], "tags": ["exam-1"], "level": 4, "exam": "E"},
+  {"latin": "Silva montem tegit.", "translation": "Erdő borítja a hegyet.", "words": ["silva", "mons", "tego"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Miles ad templum tendit.", "translation": "A katona a templom felé tart.", "words": ["miles", "ad + acc.", "templum", "tendo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Mater filiae librum tradit.", "translation": "Az anya átadja lányának a könyvet.", "words": ["mater", "filia", "liber", "trado"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Tres viri navem trahunt.", "translation": "Három férfi húzza a hajót.", "words": ["tres", "vir", "navis", "traho"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Tunc puella tristis tremuit.", "translation": "Akkor a szomorú lány megremegett.", "words": ["tunc", "puella", "tristis", "tremo"], "tags": ["firstDeclension", "exam-0"], "level": 1, "exam": "K"},
+  {"latin": "Turpe est amicum deserere.", "translation": "Szégyenletes dolog cserbenhagyni a barátot.", "words": ["turpis", "sum", "amicus", "desero"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Sine ulla umbra laboramus.", "translation": "Árnyék nélkül dolgozunk.", "words": ["sine + abl.", "ullus", "umbra", "laboro"], "tags": ["firstDeclension", "exam-0"], "level": 1, "exam": "K"},
+  {"latin": "Unde hic usus venit?", "translation": "Honnan ered ez a szokás?", "words": ["unde", "hic", "usus", "venio"], "tags": ["fourthDeclension", "exam-0"], "level": 4, "exam": "K"},
+  {"latin": "Uter nauta vento secundo utitur?", "translation": "A két hajós közül melyik használja ki a kedvező szelet?", "words": ["uter", "nauta", "ventus", "secundus", "utor"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Utile est agros colere.", "translation": "Hasznos dolog földet művelni.", "words": ["utilis", "sum", "ager", "colo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Uxor vatis vinum vehit.", "translation": "A jós felesége bort szállít.", "words": ["uxor", "vates", "vinum", "veho"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Vates de Venere versum scribit.", "translation": "A költő verssort ír Venusról.", "words": ["vates", "de + abl.", "venus", "versus", "scribo"], "tags": ["fourthDeclension", "exam-0"], "level": 4, "exam": "K"},
+  {"latin": "Veritatem dicere non veto.", "translation": "Nem tiltom meg az igazság kimondását.", "words": ["veritas", "dico", "non", "veto"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Vetus amicus verus amicus est.", "translation": "A régi barát igaz barát.", "words": ["vetus", "amicus", "verus", "sum"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Victor oculos ad vulgus vertit.", "translation": "A győztes a köznép felé fordítja tekintetét.", "words": ["victor", "oculus", "ad + acc.", "vulgus", "verto"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Vis venti magna est.", "translation": "Nagy a szél ereje.", "words": ["vis", "ventus", "magnus", "sum"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Vir vocem amici audit et vultum videt.", "translation": "A férfi hallja barátja hangját, és látja az arcát.", "words": ["vir", "vox", "amicus", "audio", "et", "vultus", "video"], "tags": ["fourthDeclension", "exam-0"], "level": 4, "exam": "K"},
+  {"latin": "Vitam amo et in pace vivere volo.", "translation": "Szeretem az életet, és békében akarok élni.", "words": ["vita", "amo", "et", "in", "pax", "vivo", "volo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Magistra filiam vocat ut fabulam audiat.", "translation": "A tanárnő szól a lányának, hogy hallgassa meg a történetet.", "words": ["magistra", "filia", "voco", "ut", "fabula", "audio"], "tags": ["firstDeclension", "exam-0"], "level": 1, "exam": "K"},
+  {"latin": "Spes bona animum confirmat.", "translation": "A jó remény erősíti a lelket.", "words": ["spes", "bonus", "animus", "confirmo"], "tags": ["exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Hospes ex aedibus abit.", "translation": "A vendég távozik a házból.", "words": ["hospes", "ex", "aedes", "abeo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Adventu regis cognito, legati ad portam accesserunt.", "translation": "Miután értesültek a király érkezéséről, a követek a kapuhoz léptek.", "words": ["adventus", "rex", "cognosco", "legatus", "ad + acc.", "porta", "accedo"], "tags": ["ablativeAbsolute-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Miles ignem accendit et aciem observat.", "translation": "A katona tüzet gyújt, és figyeli a csatarendet.", "words": ["miles", "ignis", "accendo", "et", "acies", "observo"], "tags": ["exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Iudex animum ad verba accusantis advertit.", "translation": "A bíró a vádló szavaira figyel.", "words": ["iudex", "animus", "ad + acc.", "verbum", "accuso", "adverto"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Acer ventus flammam auget.", "translation": "Az erős szél táplálja a lángot.", "words": ["acer", "ventus", "flamma", "augeo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Aeger cibum petit.", "translation": "A beteg ételt kér.", "words": ["aeger", "cibus", "peto"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Colonus lapides colligit et agrum aequat.", "translation": "A földműves összeszedi a köveket, és elegyengeti a földet.", "words": ["colonus", "lapis", "colligo", "et", "ager", "aequo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Aequus iudex pretium aeris aestimat.", "translation": "Az igazságos bíró felbecsüli a bronz értékét.", "words": ["aequus", "iudex", "pretium", "aes", "aestimo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Nulla aetas aeterna est.", "translation": "Egyetlen korszak sem örök.", "words": ["nullus", "aetas", "aeternus", "sum"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Pastor agnos alienos ad gregem agit.", "translation": "A pásztor idegen bárányokat hajt a nyájhoz.", "words": ["pastor", "agnus", "alienus", "ad + acc.", "grex", "ago"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Alma tellus agnos et tauros alit.", "translation": "A tápláló föld bárányokat és bikákat táplál.", "words": ["almus", "tellus", "agnus", "et", "taurus", "alo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Ubi lumen apparet, hospes amicum appellat.", "translation": "Amikor feltűnik a fény, a vendég megszólítja a barátját.", "words": ["ubi", "lumen", "appareo", "hospes", "amicus", "appello"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Avidus miles praedam appetit.", "translation": "A mohó katona zsákmányra vágyik.", "words": ["avidus", "miles", "praeda", "appeto"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Arbitror hostes a litore arceri.", "translation": "Úgy vélem, az ellenséget távol tartják a parttól.", "words": ["arbitror", "hostis", "a", "litus", "arceo"], "tags": ["aci-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Audax dux equites armat.", "translation": "A merész vezér felfegyverzi a lovasokat.", "words": ["audax", "dux", "eques", "armo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Atra nocte sidera cernimus.", "translation": "A sötét éjszakában csillagokat látunk.", "words": ["ater", "nox", "sidus", "cerno"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Auctor Athenis multos poetas novit.", "translation": "A szerző Athénban sok költőt ismer.", "words": ["auctor", "athenae", "multus", "poeta", "nosco"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Augur dicit augurium bonum fuisse.", "translation": "A madárjós azt mondja, hogy az előjel kedvező volt.", "words": ["augur", "dico", "augurium", "bonus", "sum"], "tags": ["aci-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Barbarus caecum hospitem ducit.", "translation": "Az idegen vezeti a vak vendéget.", "words": ["barbarus", "caecus", "hospes", "duco"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Milites post caedem arbores caedunt.", "translation": "A katonák a mészárlás után fákat vágnak ki.", "words": ["miles", "post + acc.", "caedes", "arbor", "caedo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Agnus candidus aqua caret.", "translation": "A fehér bárány híján van a víznek.", "words": ["agnus", "candidus", "aqua", "careo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Cave periculum et equiti cede!", "translation": "Óvakodj a veszélytől, és adj utat a lovasnak!", "words": ["caveo", "periculum", "et", "eques", "cedo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Populus festum celebre celebrat.", "translation": "A nép híres ünnepet ül.", "words": ["populus", "festus", "celeber", "celebro"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Celer equus circum collem currit.", "translation": "A gyors ló körbefutja a dombot.", "words": ["celer", "equus", "circum", "collis", "curro"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Dux muro castra circumdat.", "translation": "A vezér fallal veszi körül a tábort.", "words": ["dux", "murus", "castra", "circumdo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Clamore audito, eques citus portam clausit.", "translation": "Miután meghallotta a kiáltást, a gyors lovas bezárta a kaput.", "words": ["clamor", "audio", "eques", "citus", "porta", "claudo"], "tags": ["ablativeAbsolute-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Puer flores varios colligit et colores eorum cognoscit.", "translation": "A fiú különféle virágokat gyűjt, és felismeri a színüket.", "words": ["puer", "flos", "varius", "colligo", "et", "color", "is", "cognosco"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Poeta versus componit et cum amicis communicat.", "translation": "A költő verseket ír, és megosztja őket barátaival.", "words": ["poeta", "versus", "compono", "et", "cum + abl. / kötőszó", "amicus", "communico"], "tags": ["exam-1"], "level": 4, "exam": "E"},
+  {"latin": "Cives concordia coniuncti in forum concurrunt.", "translation": "Az egyetértésben egyesült polgárok a fórumra sietnek.", "words": ["civis", "concordia", "coniungo", "in", "forum", "concurro"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Senator coniurationem cognovit: tres duces coniuraverunt.", "translation": "A senator tudomást szerzett az összeesküvésről: három vezér összeesküdött.", "words": ["senator", "coniuratio", "cognosco", "tres", "dux", "coniuro"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Legio ex militibus constat.", "translation": "A légió katonákból áll.", "words": ["legio", "ex", "miles", "consto"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Consulem consulimus et postea ad convivium convenimus.", "translation": "Tanácsot kérünk a consultól, majd lakomára gyűlünk össze.", "words": ["consul", "consulo", "et", "postea", "ad + acc.", "convivium", "convenio"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Cum corpus tum cor dolet.", "translation": "A test is és a szív is fáj.", "words": ["cum..., tum...", "corpus", "cor", "doleo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Cupido libertatis in custodia crescit.", "translation": "Fogságban nő a szabadság utáni vágy.", "words": ["cupido", "libertas", "in", "custodia", "cresco"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Iudex decem viros damnavit.", "translation": "A bíró tíz férfit ítélt el.", "words": ["iudex", "decem", "vir", "damno"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Decrescunt fluctus et navis denique ad litus accedit.", "translation": "Csillapodnak a hullámok, és a hajó végül a parthoz ér.", "words": ["decresco", "fluctus", "et", "navis", "denique", "ad + acc.", "litus", "accedo"], "tags": ["exam-1"], "level": 4, "exam": "E"},
+  {"latin": "Suavis vox hospitem delectat.", "translation": "A kellemes hang gyönyörködteti a vendéget.", "words": ["suavis", "vox", "hospes", "delecto"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Dictator de colle descendit.", "translation": "A dictator lejön a dombról.", "words": ["dictator", "de + abl.", "collis", "descendo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Disciplina militibus utilis est.", "translation": "A fegyelem hasznos a katonáknak.", "words": ["disciplina", "miles", "utilis", "sum"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Fratres dissimiles diversa studia habent.", "translation": "A különböző természetű testvéreknek más-más az érdeklődésük.", "words": ["frater", "dissimilis", "diversus", "studium", "habeo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Vir doctus dubitat donec certa cognoscit.", "translation": "A tudós férfi addig kételkedik, amíg biztosat nem tud meg.", "words": ["vir", "doctus", "dubito", "donec", "certus", "cognosco"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Res dubia discordiam efficit.", "translation": "A bizonytalan helyzet viszályt idéz elő.", "words": ["res", "dubius", "discordia", "efficio"], "tags": ["exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Dux equos extra castra educit.", "translation": "A vezér kivezeti a lovakat a táboron kívülre.", "words": ["dux", "equus", "extra", "castra", "educo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Qui cibo eget, frumentum eligit.", "translation": "Aki szűkölködik az ételben, gabonát választ.", "words": ["qui", "cibus", "egeo", "frumentum", "eligo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Erepto ense, miles ex proelio fugit.", "translation": "Miután elragadták a kardját, a katona elmenekült a csatából.", "words": ["eripio", "ensis", "miles", "ex", "proelium", "fugio"], "tags": ["ablativeAbsolute-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Quid in extremo proelio evenit?", "translation": "Mi történt az ütközet végén?", "words": ["quis", "in", "extremus", "proelium", "evenio"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Existimo ducem equites exercere.", "translation": "Úgy gondolom, a vezér a lovasokat edzi.", "words": ["existimo", "dux", "eques", "exerceo"], "tags": ["aci-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Urbe munita, cives exitium non timent.", "translation": "Miután megerősítették a várost, a polgárok nem félnek a pusztulástól.", "words": ["urbs", "munio", "civis", "exitium", "non", "timeo"], "tags": ["ablativeAbsolute-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Cives regem superbum expellunt.", "translation": "A polgárok elűzik a gőgös királyt.", "words": ["civis", "rex", "superbus", "expello"], "tags": ["thirdConjugation-0", "thirdConjugation-2", "exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Verba falsa iudicem non fallunt.", "translation": "A hamis szavak nem tévesztik meg a bírót.", "words": ["verbum", "falsus", "iudex", "non", "fallo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Ferox taurus ad finem agri currit.", "translation": "A vad bika a föld határáig fut.", "words": ["ferox", "taurus", "ad + acc.", "finis", "ager", "curro"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Foedere facto, rex de pace fatur.", "translation": "Miután szövetséget kötöttek, a király a békéről szól.", "words": ["foedus", "facio", "rex", "de + abl.", "pax", "for"], "tags": ["ablativeAbsolute-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Forte formam dei in lapide cernimus.", "translation": "Véletlenül egy isten alakját pillantjuk meg a kövön.", "words": ["forte", "forma", "deus", "in", "lapis", "cerno"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Fortis miles inter frequentes hostes stat.", "translation": "A bátor katona az ellenség sűrűjében áll.", "words": ["fortis", "miles", "inter + acc.", "frequens", "hostis", "sto"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Pastor frontem aqua lavat.", "translation": "A pásztor vízzel megmossa a homlokát.", "words": ["pastor", "frons", "aqua", "lavo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Frumentum et fructus ad urbem vehuntur.", "translation": "Gabonát és gyümölcsöt szállítanak a városba.", "words": ["frumentum", "et", "fructus", "ad + acc.", "urbs", "veho"], "tags": ["thirdConjugation-1", "thirdConjugation-2", "exam-1"], "level": 4, "exam": "E"},
+  {"latin": "Fuga hostium equites ad pontem impellit.", "translation": "Az ellenség menekülése a híd felé hajtja a lovasokat.", "words": ["fuga", "hostis", "eques", "ad + acc.", "pons", "impello"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Vinō fusō, hospes aquam petit.", "translation": "Miután kiömlött a bor, a vendég vizet kér.", "words": ["vinum", "fundo", "hospes", "aqua", "peto"], "tags": ["ablativeAbsolute-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Haruspex furorem populi horret.", "translation": "A béljós retteg a nép haragjától.", "words": ["haruspex", "furor", "populus", "horreo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Gracilis puer amicum hortatur.", "translation": "A vékony fiú buzdítja barátját.", "words": ["gracilis", "puer", "amicus", "hortor"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Humanum est humilibus auxilium ferre.", "translation": "Emberséges dolog segítséget vinni az elesetteknek.", "words": ["humanus", "sum", "humilis", "auxilium", "fero"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Puer lapides in undas iactat.", "translation": "A fiú köveket dobál a hullámok közé.", "words": ["puer", "lapis", "in", "unda", "iacto"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Poeta vocem deorum immortalium imitatur.", "translation": "A költő a halhatatlan istenek hangját utánozza.", "words": ["poeta", "vox", "deus", "immortalis", "imitor"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Servus onus ingens equo imponit.", "translation": "A rabszolga óriási terhet rak a lóra.", "words": ["servus", "onus", "ingens", "equus", "impono"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Ingenium amici inimico quoque placet.", "translation": "A barát tehetsége még az ellenségnek is tetszik.", "words": ["ingenium", "amicus", "inimicus", "quoque", "placeo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Iniuria initium discordiae fuit.", "translation": "A jogsértés volt a viszály kezdete.", "words": ["iniuria", "initium", "discordia", "sum"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Innocens, inquit, inopia laborat.", "translation": "Az ártatlan ember, mondja, ínséget szenved.", "words": ["innocens", "inquit", "inopia", "laboro"], "tags": ["exam-1"], "level": 1, "exam": "E"},
+  {"latin": "Magister ludum instituit.", "translation": "A tanár iskolát alapít.", "words": ["magister", "ludus", "instituo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Vir integer nemini invidet.", "translation": "A feddhetetlen férfi senkire sem irigykedik.", "words": ["vir", "integer", "nemo", "invideo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Invidia crescit, itaque amicus abit.", "translation": "Nő az irigység, ezért a barát távozik.", "words": ["invidia", "cresco", "itaque", "amicus", "abeo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Iussu regis legatio Romam venit.", "translation": "A király parancsára a követség Rómába érkezik.", "words": ["iussus", "rex", "legatio", "roma", "venio"], "tags": ["exam-1"], "level": 4, "exam": "E"},
+  {"latin": "Lacrima in oculo latet.", "translation": "Könny rejtőzik a szemében.", "words": ["lacrima", "in", "oculus", "lateo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Miles latus equi tangit.", "translation": "A katona megérinti a ló oldalát.", "words": ["miles", "latus (lateris)", "equus", "tango"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Laus militis in ore civium est.", "translation": "A polgárok a katonát dicsérik.", "words": ["laus", "miles", "in", "os", "civis", "sum"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Dux servum liberat et limen transit.", "translation": "A vezér felszabadítja a rabszolgát, és átlépi a küszöböt.", "words": ["dux", "servus", "libero", "et", "limen", "transeo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Malo in pace vivere quam malum pati.", "translation": "Inkább békében akarok élni, mint bajt szenvedni.", "words": ["malo", "in", "pax", "vivo", "quam", "malum", "patior"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Maritus in medio foro uxorem exspectat.", "translation": "A férj a fórum közepén várja feleségét.", "words": ["maritus", "in", "medius", "forum", "uxor", "exspecto"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Mille militibus frumentum ministramus.", "translation": "Ezer katonának adunk gabonát.", "words": ["mille", "miles", "frumentum", "ministro"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Turba miraculum videt et stupet.", "translation": "A tömeg csodát lát, és elámul.", "words": ["turba", "miraculum", "video", "et", "stupeo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Nauta vinum cum aqua miscet.", "translation": "A hajós vízzel keveri a bort.", "words": ["nauta", "vinum", "cum + abl. / kötőszó", "aqua", "misceo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Moenia antiqua urbem defendunt.", "translation": "Régi városfalak védik a várost.", "words": ["moenia", "antiquus", "urbs", "defendo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Mater natum molli voce monet ut maneat.", "translation": "Az anya lágy hangon inti a fiát, hogy maradjon.", "words": ["mater", "natus", "mollis", "vox", "moneo", "ut", "maneo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Mulier monumentum poetae mortui monstrat.", "translation": "Az asszony megmutatja a halott költő emlékművét.", "words": ["mulier", "monumentum", "poeta", "mortuus", "monstro"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Multitudo ad murum convenit.", "translation": "A sokaság a falhoz gyűlik.", "words": ["multitudo", "ad + acc.", "murus", "convenio"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Ne munus quidem suum mutat.", "translation": "Még a saját feladatát sem változtatja meg.", "words": ["ne... quidem", "munus", "suus", "muto"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Necesse est causas noscere.", "translation": "Meg kell ismerni az okokat.", "words": ["necesse", "sum", "causa", "nosco"], "tags": ["exam-1"], "level": 1, "exam": "E"},
+  {"latin": "Magister novem verba nimis difficilia notat.", "translation": "A tanár kilenc túl nehéz szót jelöl meg.", "words": ["magister", "novem", "verbum", "nimis", "difficilis", "noto"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Puer nudis pedibus ad aram venit.", "translation": "A fiú mezítláb jön az oltárhoz.", "words": ["puer", "nudus", "pes", "ad + acc.", "ara", "venio"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Numen obscurum poeta canit.", "translation": "A költő titokzatos istenséget énekel meg.", "words": ["numen", "obscurus", "poeta", "cano"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Equites hostibus obstant et ducem occidunt.", "translation": "A lovasok feltartóztatják az ellenséget, és megölik a vezért.", "words": ["eques", "hostis", "obsto", "et", "dux", "occido"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Sole occidente, milites castra ponunt.", "translation": "Napnyugtakor a katonák tábort vernek.", "words": ["sol", "occido (occĭdere)", "miles", "castra", "pono"], "tags": ["ablativeAbsolute-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Octo milites pontem occupant.", "translation": "Nyolc katona elfoglalja a hidat.", "words": ["octo", "miles", "pons", "occupo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Odium et invidia paci obstant.", "translation": "A gyűlölet és az irigység útjában áll a békének.", "words": ["odium", "et", "invidia", "pax", "obsto"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Opera civium templum restituitur.", "translation": "A polgárok közreműködésével helyreállítják a templomot.", "words": ["opera", "civis", "templum", "restituo"], "tags": ["thirdConjugation-1", "thirdConjugation-2", "exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Opinio populi mutatur.", "translation": "A nép véleménye megváltozik.", "words": ["opinio", "populus", "muto"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Pauper opes non optat.", "translation": "A szegény ember nem kíván vagyont.", "words": ["pauper", "ops", "non", "opto"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Ad hoc opus multis manibus opus est.", "translation": "Ehhez a munkához sok kézre van szükség.", "words": ["ad + acc.", "hic", "opus", "multus", "manus", "opus est"], "tags": ["exam-1"], "level": 4, "exam": "E"},
+  {"latin": "Pastor in ora insulae boves pascit.", "translation": "A pásztor a sziget partján legelteti a marhákat.", "words": ["pastor", "in", "ora", "insula", "bos", "pasco"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Omnibus ordinibus via patet.", "translation": "Minden társadalmi rend előtt nyitva áll az út.", "words": ["omnis", "ordo", "via", "pateo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Fratres pari virtute pugnant.", "translation": "A fivérek egyenlő vitézséggel harcolnak.", "words": ["frater", "par", "virtus", "pugno"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Pectus militis telo vulneratur.", "translation": "A katona mellkasát dárdával sebesítik meg.", "words": ["pectus", "miles", "telum", "vulnero"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "In magno periculo multi pereunt.", "translation": "Nagy veszélyben sokan odavesznek.", "words": ["in", "magnus", "periculum", "multus", "pereo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Rex potens victoriam praedicat.", "translation": "A hatalmas király kihirdeti a győzelmet.", "words": ["rex", "potens", "victoria", "praedico"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Vates prodigium futurum praedicit.", "translation": "A jós előre megmondja a bekövetkező csodajelet.", "words": ["vates", "prodigium", "futurus", "praedico (praedīcere)"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Cui legioni praees?", "translation": "Melyik légió élén állsz?", "words": ["quis", "legio", "praesum"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Haec prudentia propria ducis est.", "translation": "Ez az előrelátás a vezérre jellemző.", "words": ["hic", "prudentia", "proprius", "dux", "sum"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Senex proverbium antiquum repetit.", "translation": "Az öregember megismétel egy régi közmondást.", "words": ["senex", "proverbium", "antiquus", "repeto"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Quam fortis pater, tam fortis filius est.", "translation": "Amilyen bátor az apa, olyan bátor a fia is.", "words": ["quam..., tam", "fortis", "pater", "filius", "sum"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Aliquis portam pulsat quasi hostis adsit.", "translation": "Valaki úgy döngeti a kaput, mintha itt volna az ellenség.", "words": ["aliquis", "porta", "pulso", "quasi", "hostis", "adsum"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Quattuor coloni de pretio queruntur.", "translation": "Négy földműves panaszkodik az ár miatt.", "words": ["quattuor", "colonus", "de + abl.", "pretium", "queror"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Quinque adsunt. Quin tu quoque venis?", "translation": "Öten vannak jelen. Miért nem jössz te is?", "words": ["quinque", "adsum", "quin", "tu", "quoque", "venio"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Num quisquam scit quomodo hoc factum sit?", "translation": "Tudja-e bárki, hogyan történt ez?", "words": ["num", "quisquam", "scio", "quomodo", "hic", "fio"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Quisquis venit, auxilium recipit.", "translation": "Bárki jön, segítséget kap.", "words": ["quisquis", "venio", "auxilium", "recipio"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Radii solis inter arbores apparent.", "translation": "A napsugarak feltűnnek a fák között.", "words": ["radius", "sol", "inter + acc.", "arbor", "appareo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Consul rationem civibus reddit.", "translation": "A consul számot ad a polgároknak.", "words": ["consul", "ratio", "civis", "reddo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Legati redeunt et verba regis referunt.", "translation": "A követek visszatérnek, és tolmácsolják a király szavait.", "words": ["legatus", "redeo", "et", "verbum", "rex", "refero"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Reliqui milites regionem relinquunt.", "translation": "A megmaradt katonák elhagyják a vidéket.", "words": ["reliquus", "miles", "regio", "relinquo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Discipulus repetitione verborum discit.", "translation": "A tanítvány a szavak ismétlésével tanul.", "words": ["discipulus", "repetitio", "verbum", "disco"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Post longum iter requiem requirimus.", "translation": "A hosszú út után pihenésre vágyunk.", "words": ["post + acc.", "longus", "iter", "requies", "requiro"], "tags": ["exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Res publica bonis legibus regitur.", "translation": "Az államot jó törvényekkel kormányozzák.", "words": ["res publica", "bonus", "lex", "rego"], "tags": ["thirdConjugation-1", "thirdConjugation-2", "exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Muro ruente, populus e domibus fugit.", "translation": "Miközben a fal omlik, a nép a házakból menekül.", "words": ["murus", "ruo", "populus", "ex", "domus", "fugio"], "tags": ["ablativeAbsolute-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Miles sanguinem in latere tauri videt.", "translation": "A katona vért lát a bika oldalán.", "words": ["miles", "sanguis", "in", "latus (lateris)", "taurus", "video"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Iudex sapientia et scientia scelus cognoscit.", "translation": "A bíró bölcsességével és tudásával felismeri a bűntettet.", "words": ["iudex", "sapientia", "et", "scientia", "scelus", "cognosco"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Pastor frumentum secat.", "translation": "A pásztor gabonát vág.", "words": ["pastor", "frumentum", "seco"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Plebs a patribus secedit.", "translation": "A köznép különválik a senatoroktól.", "words": ["plebs", "a", "pater", "secedo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Septem sedes in templo sunt.", "translation": "Hét ülőhely van a templomban.", "words": ["septem", "sedes", "in", "templum", "sum"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Sex pueri in silentio sedent.", "translation": "Hat fiú ül csendben.", "words": ["sex", "puer", "in", "silentium", "sedeo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Sacerdos simulacrum deae tuetur.", "translation": "A pap az istennő szobrát őrzi.", "words": ["sacerdos", "simulacrum", "dea", "tueor"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Nemo te dolorem simulare sinit.", "translation": "Senki sem engedi, hogy fájdalmat színlelj.", "words": ["nemo", "tu", "dolor", "simulo", "sino"], "tags": ["aci-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Socii societatem verbis sollemnibus confirmant.", "translation": "A szövetségesek ünnepélyes szavakkal erősítik meg a szövetséget.", "words": ["socius", "societas", "verbum", "sollemnis", "confirmo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Magnum spatium inter muros patet.", "translation": "Nagy térség nyílik a falak között.", "words": ["magnus", "spatium", "inter + acc.", "murus", "pateo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Species spectaculi pueros delectat.", "translation": "A látványosság képe gyönyörködteti a fiúkat.", "words": ["species", "spectaculum", "puer", "delecto"], "tags": ["exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Stultus consilium sapientis spernit.", "translation": "Az ostoba ember megveti a bölcs tanácsát.", "words": ["stultus", "consilium", "sapiens", "sperno"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Spiritus hominis aegri vix sentitur.", "translation": "A beteg ember lehelete alig érezhető.", "words": ["spiritus", "homo", "aeger", "vix", "sentio"], "tags": ["exam-1"], "level": 4, "exam": "E"},
+  {"latin": "Puer litteris studet.", "translation": "A fiú irodalommal foglalkozik.", "words": ["puer", "littera", "studeo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Pater filio requiem suadet.", "translation": "Az apa pihenést javasol a fiának.", "words": ["pater", "filius", "requies", "suadeo"], "tags": ["exam-1"], "level": 5, "exam": "E"},
+  {"latin": "In summo monte superi habitant.", "translation": "A hegy tetején az égiek laknak.", "words": ["in", "summus", "mons", "superus", "habito"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Tres ex equitibus supersunt.", "translation": "Hárman maradnak életben a lovasok közül.", "words": ["tres", "ex", "eques", "supersum"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Consul hostes superat et supplicium de ducibus sumit.", "translation": "A consul legyőzi az ellenséget, és megbünteti a vezéreket.", "words": ["consul", "hostis", "supero", "et", "supplicium", "de + abl.", "dux", "sumo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Sole surgente, nauta tacitus abit.", "translation": "Amikor felkel a nap, a hajós szótlanul távozik.", "words": ["sol", "surgo", "nauta", "tacitus", "abeo"], "tags": ["ablativeAbsolute-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Tiberis terminus agri est.", "translation": "A Tiberis a föld határa.", "words": ["tiberis", "terminus", "ager", "sum"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Tot tela tertium equitem terrent.", "translation": "Ennyi dárda megijeszti a harmadik lovast.", "words": ["tot", "telum", "tertius", "eques", "terreo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Dux triumphat et populus triumphum celebrat.", "translation": "A hadvezér diadalmenetet tart, és a nép megünnepli a diadalt.", "words": ["dux", "triumpho", "et", "populus", "triumphus", "celebro"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Tum turba ultra pontem transit.", "translation": "Akkor a tömeg átmegy a hídon túlra.", "words": ["tum", "turba", "ultra", "pons", "transeo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Puer in agro tuto vagatur.", "translation": "A fiú biztonságos mezőn kóborol.", "words": ["puer", "in", "ager", "tutus", "vagor"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Miles validus bene valet.", "translation": "Az erős katona jó egészségnek örvend.", "words": ["miles", "validus", "bene", "valeo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Ventus vehemens undas velut montes volvit.", "translation": "Az erős szél hegyként görgeti a hullámokat.", "words": ["ventus", "vehemens", "unda", "velut", "mons", "volvo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Vicinus tertia vigilia surgit.", "translation": "A szomszéd a harmadik őrszolgálat idején kel fel.", "words": ["vicinus", "tertius", "vigilia", "surgo"], "tags": ["exam-1"], "level": 1, "exam": "E"},
+  {"latin": "Grex in agro virenti pascitur.", "translation": "A nyáj a zöldellő mezőn legel.", "words": ["grex", "in", "ager", "virens", "pasco"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Voluntas patris et voluptas filii diversae sunt.", "translation": "Az apa akarata és a fiú öröme különbözik egymástól.", "words": ["voluntas", "pater", "et", "voluptas", "filius", "diversus", "sum"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Votum deo reddimus.", "translation": "Teljesítjük az istennek tett fogadalmat.", "words": ["votum", "deus", "reddo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Pastor gregem ad aquam agitat.", "translation": "A pásztor a vízhez hajtja a nyájat.", "words": ["pastor", "grex", "ad + acc.", "aqua", "agito"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Iulia querimoniam reginae in aula exhibet.", "translation": "Iulia az udvarban benyújtja panaszát a királynénak.", "words": ["Iulia", "querimonia", "regina", "in", "aula", "exhibeo"], "tags": ["firstDeclension", "exam-0"], "level": 1, "exam": "K"},
+  {"latin": "Luna iam supra silvam apparet.", "translation": "A hold már az erdő fölött látszik.", "words": ["luna", "iam", "supra", "silva", "appareo"], "tags": ["exam-1"], "level": 1, "exam": "E"},
+  {"latin": "Constantia tua fiduciam meam auget.", "translation": "Állhatatosságod növeli a bizalmamat.", "words": ["constantia", "tuus", "fiducia", "meus", "augeo"], "tags": ["exam-1"], "level": 1, "exam": "E"},
+  {"latin": "Haec nota causam donationis significat.", "translation": "Ez a megjegyzés az adományozás okát jelzi.", "words": ["hic", "nota", "causa", "donatio", "significo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Conscientia mea me reprehendit.", "translation": "A lelkiismeretem szemrehányást tesz nekem.", "words": ["conscientia", "meus", "ego", "reprehendo"], "tags": ["firstDeclension", "exam-0"], "level": 1, "exam": "K"},
+  {"latin": "Maiestas regis fideles milites honore afficit.", "translation": "A királyi felség kitüntetésben részesíti a hű katonákat.", "words": ["maiestas", "rex", "fidelis", "miles", "honor", "afficio"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Excellentia consilii tui etiam legatos delectat.", "translation": "Terved kiválósága még a követeket is megörvendezteti.", "words": ["excellentia", "consilium", "tuus", "etiam", "legatus", "delecto"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Pars huius provinciae sub nostra dicione est.", "translation": "E tartomány egy része a mi fennhatóságunk alatt áll.", "words": ["pars", "hic", "provincia", "sub + acc./abl.", "noster", "ditio", "sum"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Dominatio illius regis per multos annos mansit.", "translation": "Annak a királynak az uralma sok éven át fennmaradt.", "words": ["dominatio", "ille", "rex", "per + acc.", "multus", "annus", "maneo"], "tags": ["past", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Ipse respondeo, si vos me interrogatis.", "translation": "Én magam válaszolok, ha ti kérdeztek engem.", "words": ["ipse", "respondeo", "si", "vos", "ego", "interrogo"], "tags": ["exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Alius autem miles idem narrat.", "translation": "Egy másik katona viszont ugyanezt mondja el.", "words": ["alius", "autem", "miles", "idem", "narro"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Rex ducem ac legatum in aula audit.", "translation": "A király a vezért és a követet hallgatja meg az udvarban.", "words": ["rex", "dux", "ac", "legatus", "in", "aula", "audio"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Nunc manemus; nondum enim tuti sumus.", "translation": "Most maradunk, ugyanis még nem vagyunk biztonságban.", "words": ["nunc", "maneo", "nondum", "enim", "tutus", "sum"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Totam igitur causam statim cognoscimus.", "translation": "Így hát azonnal megismerjük az egész ügyet.", "words": ["totus", "igitur", "causa", "statim", "cognosco"], "tags": ["exam-1"], "level": 1, "exam": "E"},
+  {"latin": "Homo quidam apud nos adhuc habitat.", "translation": "Egy bizonyos ember még mindig nálunk lakik.", "words": ["homo", "quidam", "apud + acc.", "nos", "adhuc", "habito"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Tamen ibi manet, nam viam non novit.", "translation": "Mégis ott marad, mert nem ismeri az utat.", "words": ["tamen", "ibi", "maneo", "nam", "via", "non", "nosco"], "tags": ["exam-1"], "level": 1, "exam": "E"},
+  {"latin": "Primus civis male loquitur nec respondet.", "translation": "Az első polgár rosszul beszél, és nem válaszol.", "words": ["primus", "civis", "male", "loquor", "nec", "respondeo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Aut nunc proficiscimur aut hic manemus.", "translation": "Vagy most indulunk útnak, vagy itt maradunk.", "words": ["aut", "nunc", "proficiscor", "hic (határozószó)", "maneo"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Magister puerum vel puellam vocat.", "translation": "A tanár egy fiút vagy egy lányt szólít.", "words": ["magister", "puer", "vel", "puella", "voco"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Contra hostes pro patria pugnamus.", "translation": "Az ellenség ellen a hazáért harcolunk.", "words": ["contra + acc.", "hostis", "pro + abl.", "patria", "pugno"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Rex militem ob scelus punit.", "translation": "A király a gaztett miatt megbünteti a katonát.", "words": ["rex", "miles", "ob + acc.", "scelus", "punio"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Hostis oppidum pecunia spoliavit.", "translation": "Az ellenség megfosztotta a várost a pénzétől.", "words": ["hostis", "oppidum", "pecunia", "spolio"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Propter frigus saepe domi manemus.", "translation": "A hideg miatt gyakran otthon maradunk.", "words": ["propter + acc.", "frigus", "saepe", "domus", "maneo"], "tags": ["fourthDeclension", "exam-0"], "level": 4, "exam": "K"},
+  {"latin": "Satis frumenti habemus, sed semper aqua egemus.", "translation": "Van elég gabonánk, de vízre mindig szükségünk van.", "words": ["satis", "frumentum", "habeo", "sed", "semper", "aqua", "egeo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Modo venit; nunc vero abit.", "translation": "Az imént jött, most viszont elmegy.", "words": ["modo", "venio", "nunc", "vero", "abeo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Hoc quidem credo, quod ipse vidi.", "translation": "Ezt bizony elhiszem, mert magam láttam.", "words": ["hic", "quidem", "credo", "quod", "ipse", "video"], "tags": ["exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Sic respondeo, quia ita sentio.", "translation": "Azért válaszolok így, mert így gondolom.", "words": ["sic", "respondeo", "quia", "ita", "sentio"], "tags": ["exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Praeter te nemo super hac re loquitur.", "translation": "Rajtad kívül senki sem beszél erről az ügyről.", "words": ["praeter + acc.", "tu", "nemo", "super + acc./abl.", "hic", "res", "loquor"], "tags": ["exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Quoniam dives es, pauperibus satisfacere potes.", "translation": "Mivel gazdag vagy, eleget tehetsz a szegények követelésének.", "words": ["quoniam", "dives", "sum", "pauper", "satisfacio", "possum"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Nisi auxilium venit, hic moriemur.", "translation": "Ha nem jön segítség, itt fogunk meghalni.", "words": ["nisi", "auxilium", "venio", "hic (határozószó)", "morior"], "tags": ["future", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Legato mando ne urbem relinquat.", "translation": "Megbízom a követet, hogy ne hagyja el a várost.", "words": ["legatus", "mando", "ne", "urbs", "relinquo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Iuro me e periculo evasisse.", "translation": "Esküszöm, hogy megmenekültem a veszélyből.", "words": ["iuro", "ego", "ex", "periculum", "evado"], "tags": ["aci-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Legatus regem de periculo certiorem fecit.", "translation": "A követ értesítette a királyt a veszélyről.", "words": ["legatus", "rex", "de + abl.", "periculum", "certiorem facio"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Nova spes ex concordia exsistit.", "translation": "Az egyetértésből új remény támad.", "words": ["novus", "spes", "ex", "concordia", "exsisto"], "tags": ["exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Magnificus dominus egregio militi praedium contulit.", "translation": "A nagyságos úr a kiváló katonának birtokot adományozott.", "words": ["magnificus", "dominus", "egregius", "miles", "praedium", "confero"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Frater carnalis nobilis est.", "translation": "A vér szerinti fivér nemes származású.", "words": ["frater", "carnalis", "nobilis", "sum"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Filius ex nobili familia progenitus est.", "translation": "A fiú nemesi családból származik.", "words": ["filius", "ex", "nobilis", "familia", "progenitus", "sum"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Generosus vir praesens litteras exhibet.", "translation": "A jelen lévő nemzetes férfi bemutatja az okiratot.", "words": ["generosus", "vir", "praesens", "littera", "exhibeo"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Salvo iure alterius, rex praedium donat.", "translation": "A másik fél jogának sérelme nélkül a király birtokot adományoz.", "words": ["salvus", "ius", "alter", "rex", "praedium", "dono"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Expedit verba regis audire.", "translation": "Célszerű meghallgatni a király szavait.", "words": ["expedit", "verbum", "rex", "audio"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Magister attendit et operam discipulis impendit.", "translation": "A tanár odafigyel, és munkáját a tanítványoknak szenteli.", "words": ["magister", "attendo", "et", "opera", "discipulus", "impendo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Rex militem honore afficit.", "translation": "A király kitüntetésben részesíti a katonát.", "words": ["rex", "miles", "honor", "afficio"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Ius possessionarium ad filium devolvitur.", "translation": "A birtokjog a fiúra száll.", "words": ["ius", "possessionarius", "ad + acc.", "filius", "devolvo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Praedium emptitium cum cunctis pertinentiis suis venditur.", "translation": "A vásárolt birtokot valamennyi tartozékával együtt eladják.", "words": ["praedium", "emptitius", "cum + abl. / kötőszó", "cunctus", "pertinentia", "suus", "vendo"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Omnes simul iurant et vota rite reddunt.", "translation": "Mindnyájan együtt esküsznek, és az előírt módon teljesítik fogadalmaikat.", "words": ["omnis", "simul", "iuro", "et", "votum", "rite", "reddo"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Duo oppida, Roma videlicet et nostra civitas, pacem petunt.", "translation": "Két város, mégpedig Róma és a mi városunk, békét kér.", "words": ["duo", "oppidum", "roma", "videlicet", "et", "noster", "civitas", "pax", "peto"], "tags": ["exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Quondam liber erat, nunc in potestatem regis redigitur.", "translation": "Egykor szabad volt, most a király hatalma alá vetik.", "words": ["quondam", "liber (libera)", "sum", "nunc", "in", "potestas", "rex", "redigo"], "tags": ["exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Praemissa verba in litteris infrascriptis legimus.", "translation": "Az előrebocsátott szavakat az alább leírt levélben olvassuk.", "words": ["praemissus", "verbum", "in", "littera", "infrascriptus", "lego"], "tags": ["secondDeclension", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Magister, utpote vir litteratus, instrumento subscribit.", "translation": "A tanár írástudó emberként aláírja az okiratot.", "words": ["magister", "utpote", "vir", "litteratus", "instrumentum", "subscribo"], "tags": ["exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Rex possessiones necnon iura nobilibus concedit.", "translation": "A király birtokokat, valamint jogokat enged át a nemeseknek.", "words": ["rex", "possessio", "necnon", "ius", "nobilis", "concedo"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Litterae donationales ius perpetuum confirmant.", "translation": "Az adománylevél örökös jogot erősít meg.", "words": ["littera", "donationalis", "ius", "perpetuus", "confirmo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Totalis portio nobilis filio datur.", "translation": "A nemes teljes birtokrészét a fiúnak adják.", "words": ["totalis", "portio", "nobilis", "filius", "do"], "tags": ["thirdDeclension", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Donatio perpetualis item in litteris confirmatur.", "translation": "Az örök érvényű adományt szintén megerősítik az okiratban.", "words": ["donatio", "perpetualis", "item", "in", "littera", "confirmo"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Familia curiam nobiliarem habet.", "translation": "A család nemesi udvarházat birtokol.", "words": ["familia", "curia", "nobiliaris", "habeo"], "tags": ["firstDeclension", "exam-0"], "level": 1, "exam": "K"},
+  {"latin": "Poeta lyram dono accipit.", "translation": "A költő lantot kap ajándékba.", "words": ["poeta", "lyra", "donum", "accipio"], "tags": ["exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Femina mensam aqua purgat.", "translation": "A nő vízzel tisztítja meg az asztalt.", "words": ["femina", "mensa", "aqua", "purgo"], "tags": ["firstDeclension", "ablative", "exam-1"], "level": 1, "exam": "E"},
+  {"latin": "Rex pro servitio fideli donum dat.", "translation": "A király ajándékot ad a hű szolgálatért.", "words": ["rex", "pro + abl.", "servitium", "fidelis", "donum", "do"], "tags": ["exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Studium discendi pueros ad magistrum ducit.", "translation": "A tanulás vágya a tanárhoz vezeti a fiúkat.", "words": ["studium", "disco", "puer", "ad + acc.", "magister", "duco"], "tags": ["gerund-0", "gerund-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Tempus scribendi adest.", "translation": "Elérkezett az írás ideje.", "words": ["tempus", "scribo", "adsum"], "tags": ["gerund-0", "gerund-1", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Spes vincendi milites confirmat.", "translation": "A győzelem reménye megerősíti a katonákat.", "words": ["spes", "vinco", "miles", "confirmo"], "tags": ["gerund-0", "gerund-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Poeta artem canendi docet.", "translation": "A költő az éneklés művészetét tanítja.", "words": ["poeta", "ars", "cano", "doceo"], "tags": ["gerund-0", "gerund-1", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Puer natando corpus exercet.", "translation": "A fiú úszással edzi a testét.", "words": ["puer", "nato", "corpus", "exerceo"], "tags": ["gerund-0", "gerund-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Legendo multa cognoscimus.", "translation": "Olvasással sok mindent megismerünk.", "words": ["lego", "multus", "cognosco"], "tags": ["gerund-0", "gerund-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Quaerendo viam invenies.", "translation": "Kérdezősködéssel meg fogod találni az utat.", "words": ["quaero", "via", "invenio"], "tags": ["gerund-0", "gerund-1", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Discipuli ad audiendum conveniunt.", "translation": "A tanítványok azért gyűlnek össze, hogy hallgassanak.", "words": ["discipulus", "ad + acc.", "audio", "convenio"], "tags": ["gerund-0", "gerund-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Ad canendum amicos vocat.", "translation": "Énekelni hívja a barátait.", "words": ["ad + acc.", "cano", "amicus", "voco"], "tags": ["gerund-0", "gerund-1", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Magister de scribendo loquitur.", "translation": "A tanár az írásról beszél.", "words": ["magister", "de + abl.", "scribo", "loquor"], "tags": ["gerund-0", "gerund-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "In discendo magister nobis auxilium praebet.", "translation": "A tanár segít nekünk a tanulásban.", "words": ["in", "disco", "magister", "nos", "auxilium", "praebeo"], "tags": ["gerund-0", "gerund-1", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Militibus spes fugiendi manet.", "translation": "A katonáknak megmarad a menekülés reménye.", "words": ["miles", "spes", "fugio", "maneo"], "tags": ["gerund-0", "gerund-1", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Nuntius ad pacem petendam venit.", "translation": "A hírnök békét kérni jön.", "words": ["nuntius", "ad + acc.", "pax", "peto", "venio"], "tags": ["gerundive-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Cives ad pontem faciendum conveniunt.", "translation": "A polgárok azért gyűlnek össze, hogy hidat építsenek.", "words": ["civis", "ad + acc.", "pons", "facio", "convenio"], "tags": ["gerundive-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Puella ad fabulas legendas venit.", "translation": "A lány történeteket olvasni jön.", "words": ["puella", "ad + acc.", "fabula", "lego", "venio"], "tags": ["gerundive-0", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Consul de urbe defendenda cogitat.", "translation": "A consul a város megvédésén gondolkodik.", "words": ["consul", "de + abl.", "urbs", "defendo", "cogito"], "tags": ["gerundive-0", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Ad agros colendos servi mittuntur.", "translation": "A rabszolgákat a földek megművelésére küldik.", "words": ["ad + acc.", "ager", "colo", "servus", "mitto"], "tags": ["gerundive-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Legati ad foedus faciendum adsunt.", "translation": "A követek azért vannak jelen, hogy szövetséget kössenek.", "words": ["legatus", "ad + acc.", "foedus", "facio", "adsum"], "tags": ["gerundive-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Tempus epistulae mittendae adest.", "translation": "Elérkezett a levél elküldésének ideje.", "words": ["tempus", "epistula", "mitto", "adsum"], "tags": ["gerundive-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Ad liberos educandos tempore opus est.", "translation": "A gyermekek neveléséhez időre van szükség.", "words": ["ad + acc.", "liberi", "educo", "tempus", "opus est"], "tags": ["gerundive-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Liber mihi legendus est.", "translation": "El kell olvasnom a könyvet.", "words": ["liber", "ego", "lego", "sum"], "tags": ["gerundive-1", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Foedus civibus servandum est.", "translation": "A polgároknak meg kell tartaniuk a szövetséget.", "words": ["foedus", "civis", "servo", "sum"], "tags": ["gerundive-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Nobis via invenienda est.", "translation": "Meg kell találnunk az utat.", "words": ["nos", "via", "invenio", "sum"], "tags": ["gerundive-1", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Verba magistri discipulis scribenda sunt.", "translation": "A tanítványoknak le kell írniuk a tanár szavait.", "words": ["verbum", "magister", "discipulus", "scribo", "sum"], "tags": ["gerundive-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Portae militibus claudendae sunt.", "translation": "A katonáknak be kell zárniuk a kapukat.", "words": ["porta", "miles", "claudo", "sum"], "tags": ["gerundive-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Haec res iudici cognoscenda est.", "translation": "A bírónak ki kell vizsgálnia ezt az ügyet.", "words": ["hic", "res", "iudex", "cognosco", "sum"], "tags": ["gerundive-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Pecunia tibi reddenda est.", "translation": "Vissza kell adnod a pénzt.", "words": ["pecunia", "tu", "reddo", "sum"], "tags": ["gerundive-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Pax omnibus petenda est.", "translation": "Mindenkinek törekednie kell a békére.", "words": ["pax", "omnis", "peto", "sum"], "tags": ["gerundive-1", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Audio puerum in villa cantare.", "translation": "Hallom, hogy a fiú a vidéki házban énekel.", "words": ["audio", "puer", "in", "villa", "canto"], "tags": ["aci-0", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Scimus flumen latum esse.", "translation": "Tudjuk, hogy a folyó széles.", "words": ["scio", "flumen", "latus", "sum"], "tags": ["aci-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Nuntius dicit cives auxilium petere.", "translation": "A hírnök azt mondja, hogy a polgárok segítséget kérnek.", "words": ["nuntius", "dico", "civis", "auxilium", "peto"], "tags": ["aci-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Magister putat discipulos legere.", "translation": "A tanár úgy gondolja, hogy a tanítványok olvasnak.", "words": ["magister", "puto", "discipulus", "lego"], "tags": ["aci-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Credimus amicos urbem reliquisse.", "translation": "Úgy hisszük, hogy a barátaink elhagyták a várost.", "words": ["credo", "amicus", "urbs", "relinquo"], "tags": ["aci-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Miles narrat ducem pontem transisse.", "translation": "A katona elbeszéli, hogy a vezér átkelt a hídon.", "words": ["miles", "narro", "dux", "pons", "transeo"], "tags": ["aci-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Audio legatos ad insulam venisse.", "translation": "Úgy hallom, hogy a követek megérkeztek a szigetre.", "words": ["audio", "legatus", "ad + acc.", "insula", "venio"], "tags": ["aci-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Pater scit filium epistulam scripsisse.", "translation": "Az apa tudja, hogy a fia levelet írt.", "words": ["pater", "scio", "filius", "epistula", "scribo"], "tags": ["aci-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Consul negat urbem captam esse.", "translation": "A consul tagadja, hogy a várost elfoglalták.", "words": ["consul", "nego", "urbs", "capio", "sum"], "tags": ["aci-1", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Dicunt poetam Romae vixisse.", "translation": "Azt mondják, hogy a költő Rómában élt.", "words": ["dico", "poeta", "roma", "vivo"], "tags": ["aci-1", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Sole oriente, pastor gregem ducit.", "translation": "Miközben felkel a nap, a pásztor vezeti a nyájat.", "words": ["sol", "orior", "pastor", "grex", "duco"], "tags": ["ablativeAbsolute-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Magistro legente, pueri tacent.", "translation": "Miközben a tanár olvas, a fiúk hallgatnak.", "words": ["magister", "lego", "puer", "taceo"], "tags": ["ablativeAbsolute-0", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Civibus spectantibus, consul surgit.", "translation": "Miközben a polgárok figyelik, a consul feláll.", "words": ["civis", "specto", "consul", "surgo"], "tags": ["ablativeAbsolute-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Flumine crescente, nautae manent.", "translation": "Mivel a folyó árad, a hajósok maradnak.", "words": ["flumen", "cresco", "nauta", "maneo"], "tags": ["ablativeAbsolute-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Hostibus fugientibus, milites pontem transeunt.", "translation": "Miközben az ellenség menekül, a katonák átkelnek a hídon.", "words": ["hostis", "fugio", "miles", "pons", "transeo"], "tags": ["ablativeAbsolute-0", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Pace facta, legati domum redeunt.", "translation": "A béke megkötése után a követek hazatérnek.", "words": ["pax", "facio", "legatus", "domus", "redeo"], "tags": ["ablativeAbsolute-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Portis clausis, nautae extra urbem manent.", "translation": "A kapuk bezárása után a hajósok a városon kívül maradnak.", "words": ["porta", "claudo", "nauta", "extra", "urbs", "maneo"], "tags": ["ablativeAbsolute-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Foedere confirmato, bellum finitur.", "translation": "A szövetség megerősítése után véget ér a háború.", "words": ["foedus", "confirmo", "bellum", "finio"], "tags": ["ablativeAbsolute-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Epistula lecta, mater filio respondet.", "translation": "Miután elolvasta a levelet, az anya válaszol a fiának.", "words": ["epistula", "lego", "mater", "filius", "respondeo"], "tags": ["ablativeAbsolute-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Nuntiis missis, rex auxilium exspectat.", "translation": "Miután elküldte a hírnököket, a király segítséget vár.", "words": ["nuntius", "mitto", "rex", "auxilium", "exspecto"], "tags": ["ablativeAbsolute-1", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Nauta, audi me!", "translation": "Hajós, hallgass meg engem!", "words": ["nauta", "audio", "ego"], "tags": ["verbs-3", "exam-1"], "level": 0, "exam": "E"},
+  {"latin": "Magistra, narra fabulam!", "translation": "Tanárnő, mesélj el egy történetet!", "words": ["magistra", "narro", "fabula"], "tags": ["verbs-3", "exam-0"], "level": 0, "exam": "K"},
+  {"latin": "Puellae, portam aperite!", "translation": "Lányok, nyissátok ki a kaput!", "words": ["puella", "porta", "aperio"], "tags": ["verbs-3", "exam-1"], "level": 0, "exam": "E"},
+  {"latin": "Agricola, aquam porta!", "translation": "Földműves, hozz vizet!", "words": ["agricola", "aqua", "porto"], "tags": ["verbs-3", "exam-0"], "level": 0, "exam": "K"},
+  {"latin": "Insula parva est.", "translation": "A sziget kicsi.", "words": ["insula", "parvus", "sum"], "tags": ["verbs-1", "core-5", "plural-1", "exam-0"], "level": 0, "exam": "K"},
+  {"latin": "Nautae in insula sunt.", "translation": "A hajósok a szigeten vannak.", "words": ["nauta", "in", "insula", "sum"], "tags": ["plural-0", "plural-1", "verbs-1", "core-5", "core-9", "exam-1"], "level": 0, "exam": "E"},
+  {"latin": "Via longa est.", "translation": "Az út hosszú.", "words": ["via", "longus", "sum"], "tags": ["verbs-1", "core-5", "exam-0"], "level": 0, "exam": "K"},
+  {"latin": "Puer saepe in silva ambulabat.", "translation": "A fiú gyakran az erdőben sétált.", "words": ["puer", "saepe", "in", "silva", "ambulo"], "tags": ["past", "core-7", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Milites per noctem pontem servabant.", "translation": "A katonák egész éjjel a hidat őrizték.", "words": ["miles", "per + acc.", "nox", "pons", "servo"], "tags": ["past", "core-7", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Verba poetae audivimus.", "translation": "Meghallgattuk a költő szavait.", "words": ["verbum", "poeta", "audio"], "tags": ["past", "core-7", "exam-0"], "level": 2, "exam": "K"},
+  {"latin": "Cives forum complebunt.", "translation": "A polgárok meg fogják tölteni a fórumot.", "words": ["civis", "forum", "compleo"], "tags": ["future", "core-7", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Agrum nostrum defendemus.", "translation": "Meg fogjuk védeni a földünket.", "words": ["ager", "noster", "defendo"], "tags": ["future", "core-7", "exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Nautae ab insula redibunt.", "translation": "A hajósok vissza fognak térni a szigetről.", "words": ["nauta", "a", "insula", "redeo"], "tags": ["future", "core-7", "exam-1"], "level": 1, "exam": "E"},
+  {"latin": "Columbae ad aquam volant.", "translation": "A galambok a vízhez repülnek.", "words": ["columba", "ad + acc.", "aqua", "volo (volare)"], "tags": ["plural-0", "plural-2", "core-0", "core-8", "core-10", "verbs-0", "exam-0"], "level": 0, "exam": "K"},
+  {"latin": "Nautae insulas quaerunt.", "translation": "A hajósok szigeteket keresnek.", "words": ["nauta", "insula", "quaero"], "tags": ["plural-0", "accusative-1", "accusative-2", "core-0", "core-1", "core-8", "exam-1"], "level": 0, "exam": "E"},
+  {"latin": "Poetae in via cantant.", "translation": "A költők az úton énekelnek.", "words": ["poeta", "in", "via", "canto"], "tags": ["plural-0", "plural-2", "ablative", "core-0", "core-4", "core-6", "core-8", "core-10", "exam-0"], "level": 0, "exam": "K"},
+  {"latin": "Familiae portas aperiunt.", "translation": "A családok kinyitják a kapukat.", "words": ["familia", "porta", "aperio"], "tags": ["plural-0", "accusative-1", "accusative-2", "core-0", "core-1", "core-8", "exam-1"], "level": 0, "exam": "E"},
+  {"latin": "Stellae supra insulam apparent.", "translation": "A csillagok feltűnnek a sziget fölött.", "words": ["stella", "supra", "insula", "appareo"], "tags": ["plural-0", "core-0", "core-8", "exam-1"], "level": 0, "exam": "E"},
+  {"latin": "Ranas puellae numerant.", "translation": "A lányok békákat számolnak.", "words": ["rana", "puella", "numero"], "tags": ["accusative-1", "accusative-2", "plural-0", "plural-2", "core-1", "core-4", "core-10", "verbs-0", "exam-1"], "level": 0, "exam": "E"},
+  {"latin": "Agricolae uvas portant.", "translation": "A földművesek szőlőfürtöket visznek.", "words": ["agricola", "uva", "porto"], "tags": ["plural-0", "plural-2", "accusative-1", "core-1", "core-8", "core-10", "exam-1"], "level": 0, "exam": "E"},
+  {"latin": "Poetae fabulam laudant.", "translation": "A költők dicsérik a történetet.", "words": ["poeta", "fabula", "laudo"], "tags": ["plural-0", "plural-2", "accusative-0", "core-0", "core-1", "core-4", "exam-0"], "level": 0, "exam": "K"},
+  {"latin": "Reginae in aula sedent.", "translation": "A királynék a palotában ülnek.", "words": ["regina", "in", "aula", "sedeo"], "tags": ["plural-0", "ablative", "core-6", "core-8", "exam-0"], "level": 0, "exam": "K"},
+  {"latin": "Deae coronas habent.", "translation": "Az istennőknek koszorúik vannak.", "words": ["dea", "corona", "habeo"], "tags": ["plural-0", "accusative-1", "core-5", "core-8", "exam-1"], "level": 0, "exam": "E"},
+  {"latin": "Arae in silva sunt.", "translation": "Az oltárok az erdőben vannak.", "words": ["ara", "in", "silva", "sum"], "tags": ["plural-0", "plural-1", "verbs-1", "core-0", "core-5", "core-6", "core-9", "exam-1"], "level": 0, "exam": "E"},
+  {"latin": "Viae insulae longae sunt.", "translation": "A sziget útjai hosszúak.", "words": ["via", "insula", "longus", "sum"], "tags": ["plural-0", "plural-1", "verbs-2", "genitive", "core-5", "core-8", "core-9", "exam-0"], "level": 0, "exam": "K"},
+  {"latin": "Fabulam poetae audiunt.", "translation": "A költők meghallgatják a történetet.", "words": ["fabula", "poeta", "audio"], "tags": ["accusative-0", "accusative-2", "core-1", "exam-0"], "level": 0, "exam": "K"},
+  {"latin": "Poetae filia in insula habitat.", "translation": "A költő lánya a szigeten lakik.", "words": ["poeta", "filia", "in", "insula", "habito"], "tags": ["genitive", "ablative", "verbs-0", "core-4", "core-6", "exam-1"], "level": 0, "exam": "E"},
+  {"latin": "Poeta fabulam filiae narrat.", "translation": "A költő történetet mesél a lányának.", "words": ["poeta", "fabula", "filia", "narro"], "tags": ["dative-0", "dative-2", "exam-0"], "level": 1, "exam": "K"},
+  {"latin": "Familiae nautis aquam praebent.", "translation": "A családok vizet adnak a hajósoknak.", "words": ["familia", "nauta", "aqua", "praebeo"], "tags": ["dative-1", "dative-2", "exam-1"], "level": 1, "exam": "E"},
+  {"latin": "Amicus librum puero ostendit.", "translation": "A barát megmutatja a könyvet a fiúnak.", "words": ["amicus", "liber", "puer", "ostendo"], "tags": ["secondDeclension", "core-2", "exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Servi agros colunt.", "translation": "A rabszolgák földeket művelnek.", "words": ["servus", "ager", "colo"], "tags": ["secondDeclension", "core-2", "thirdConjugation-0", "thirdConjugation-2", "core-11", "exam-1"], "level": 2, "exam": "E"},
+  {"latin": "Corpora equorum valida sunt.", "translation": "A lovak teste erős.", "words": ["corpus", "equus", "validus", "sum"], "tags": ["thirdDeclension", "core-3", "exam-1"], "level": 3, "exam": "E"},
+  {"latin": "Civis pontem defendit.", "translation": "A polgár védi a hidat.", "words": ["civis", "pons", "defendo"], "tags": ["thirdDeclension", "core-3", "thirdConjugation-0", "core-11", "exam-0"], "level": 3, "exam": "K"},
+  {"latin": "Spes pacis cives movet.", "translation": "A béke reménye megindítja a polgárokat.", "words": ["spes", "pax", "civis", "moveo"], "tags": ["fifthDeclension", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Dux in prima acie pugnat.", "translation": "A vezér az első csatasorban harcol.", "words": ["dux", "in", "primus", "acies", "pugno"], "tags": ["fifthDeclension", "exam-1"], "level": 5, "exam": "E"},
+  {"latin": "Spem in amicis ponimus.", "translation": "A barátainkba vetjük a reményünket.", "words": ["spes", "in", "amicus", "pono"], "tags": ["fifthDeclension", "exam-0"], "level": 5, "exam": "K"},
+  {"latin": "Milites post laborem requiem petunt.", "translation": "A katonák a munka után pihenésre vágynak.", "words": ["miles", "post + acc.", "labor", "requies", "peto"], "tags": ["fifthDeclension", "exam-1"], "level": 5, "exam": "E"}
 ];
 
 var T={
@@ -1601,9 +2065,20 @@ function appendDictionaryEntries() {
   var portion = dictionaryMatches.slice(dictionaryPosition, dictionaryPosition + 50);
   var fragment = document.createDocumentFragment();
   portion.forEach(function(entry) {
-    var row = document.createElement("div"), form = document.createElement("b"), meaning = document.createElement("span");
+    var row = document.createElement("div"), form = document.createElement("button"), meaning = document.createElement("span");
     row.className = "vocab-row";
     form.textContent = entry.word.form;
+    form.type = "button";
+    form.className = "dictionary-lemma";
+    form.setAttribute("aria-label", "Mondatgyakorlás ezzel a szóval: " + entry.word.form);
+    form.onclick = function() {
+      sentenceKey = entry.word.key;
+      sentenceQuery = "";
+      $("sentenceFocus").value = entry.word.form;
+      $("sentenceScope").value = "all";
+      built = false;
+      showPanel("mondatok");
+    };
     meaning.textContent = entry.word.meaning;
     row.appendChild(form);
     row.appendChild(meaning);
@@ -1709,13 +2184,13 @@ $("next").onclick = ask;
 function setDir(d){dir=d;$("d1").setAttribute("aria-pressed",d===0);$("d2").setAttribute("aria-pressed",d===1);ask()}
 $("d1").onclick=function(){setDir(0)};$("d2").onclick=function(){setDir(1)};
 // sentence builder
-var built = false, solved = false, activeSentence = null, sentenceLevel = -1;
+var built = false, solved = false, activeSentence = null, sentenceLevel = -1, sentenceQuery = "", sentenceKey = "";
 
 function pickPracticeSentences(pool, count) {
   var history = Array.isArray(st.sentenceHistory) ? st.sentenceHistory : [];
   var lastSeen = new Map(history.map(function(latin, index) { return [latin, index + 1]; }));
   var choices = shuf(pool).sort(function(a, b) {
-    return (lastSeen.get(a.latin) || 0) - (lastSeen.get(b.latin) || 0);
+    return (lastSeen.get(a.latin) || 0) - (lastSeen.get(b.latin) || 0) || Number(!!b.exam) - Number(!!a.exam);
   }).slice(0, count);
   var chosen = new Set(choices.map(function(sample) { return sample.latin; }));
   st.sentenceHistory = history.filter(function(latin) { return !chosen.has(latin); })
@@ -1726,26 +2201,51 @@ function pickPracticeSentences(pool, count) {
 
 function sent() {
   sentenceLevel = completedDeclensionLevel();
-  var pool = SENTENCE_BANK.filter(function(sample) { return sample.level <= sentenceLevel; });
-  activeSentence = pickPracticeSentences(pool, 1)[0];
+  var allLevels = $("sentenceScope").value === "all";
+  var keys = sentenceKey ? new Set([sentenceKey]) : null;
+  if (sentenceQuery) {
+    var exact = dictionaryIndex.filter(function(entry) {
+      return dictionaryText(entry.word.key) === sentenceQuery || dictionaryText(entry.word.form.split(",")[0]) === sentenceQuery;
+    });
+    var matches = exact.length ? exact : dictionaryIndex.filter(function(entry) { return entry.text.includes(sentenceQuery); });
+    keys = new Set(matches.map(function(entry) { return entry.word.key; }));
+  }
+  var pool = SENTENCE_BANK.filter(function(sample) {
+    return (allLevels || sample.level <= sentenceLevel) && (!keys || sample.words.some(function(k) { return keys.has(k); }));
+  });
+  activeSentence = pool.length ? pickPracticeSentences(pool, 1)[0] : null;
   built = true;
   solved = false;
-  $("sq").textContent = activeSentence.translation;
-  $("sentenceDictionary").textContent = "Szótári alakok: " + activeSentence.words.map(dictionaryForm).join(" · ");
+  $("sinput").disabled = $("scheck").disabled = $("sclear").disabled = !activeSentence;
   $("sinput").value = "";
   $("sfb").textContent = "";
   $("snext").style.display = "none";
+  $("sentenceMatches").textContent = pool.length ? pool.length + " mondatból gyakorolsz." :
+    (allLevels ? "Ehhez a kereséshez nincs mondat. Próbálj másik szót." : "Ezen a szinten nincs ilyen mondat. Válassz teljes szóbankot, vagy keress másik szót.");
+  if (!activeSentence) {
+    $("sq").textContent = $("sentenceDictionary").textContent = "";
+    return;
+  }
+  $("sq").textContent = activeSentence.translation;
+  $("sentenceDictionary").textContent = "Szótári alakok: " + activeSentence.words.map(dictionaryForm).join(" · ");
   $("sinput").onkeydown = function(event) {
     if (event.key === "Enter") { event.preventDefault(); $("scheck").click(); }
   };
 }
 
+$("sentenceScope").onchange = sent;
+$("sentenceSearch").onsubmit = function(event) {
+  event.preventDefault();
+  sentenceKey = "";
+  sentenceQuery = dictionaryText($("sentenceFocus").value.trim());
+  sent();
+};
 $("sclear").onclick=function(){if(!solved){$("sinput").value="";$("sfb").textContent="";$("sinput").focus()}};
 $("scheck").onclick=function(){
- if(solved)return;var q=activeSentence,typed=$("sinput").value.trim();
+ if(solved||!activeSentence)return;var q=activeSentence,typed=$("sinput").value.trim();
  if(!typed){$("sfb").style.color="var(--bad)";$("sfb").textContent="Írd be a latin mondatot.";return}
  if(normalizedSentence(typed)===normalizedSentence(q.latin)){solved=true;st.xp=(st.xp||0)+10;st.streak++;save();head();$("sfb").style.color="var(--ok)";$("sfb").textContent="Helyes! A szórend változhat; a ragokat jól használtad. +10 pont";$("snext").style.display="block"}
- else{st.streak=0;head();$("sfb").style.color="var(--bad)";$("sfb").textContent="A szórend szabad. Ellenőrizd a ragokat, a szóalakokat és azt, hogy minden szó szerepel-e."}
+ else{st.streak=0;save();head();$("sfb").style.color="var(--bad)";$("sfb").textContent="Mintamegoldás: "+q.latin+" Ellenőrizd a szóalakokat, majd próbáld újra."}
 };
 $("snext").onclick=sent;
 
@@ -1850,7 +2350,9 @@ var GRAMMAR_PAGES={
  "future-0":{intro:["Az első igeragozás jövő idejét a -bi- elemről lehet felismerni. A személyrag a cselekvőt jelöli."],tables:[{title:"amāre — futurum",columns:["Személy","Alak"],rows:[["én","amābō"],["te","amābis"],["ő","amābit"],["mi","amābimus"],["ti","amābitis"],["ők","amābunt"]]}],examples:["amābō — szeretni fogok · amābunt — szeretni fognak"]}
 };
 function renderGrammarPage(key,fallback,example,sentences){var data=GRAMMAR_PAGES[key],root=$("grammarContent");root.innerHTML="";function paragraph(text,cls){var p=document.createElement("p");p.textContent=text;if(cls)p.className=cls;root.appendChild(p)}if(data){(data.intro||[]).forEach(function(x){paragraph(x)});(data.tables||[]).forEach(function(t){var h=document.createElement("h3");h.textContent=t.title;root.appendChild(h);var wrap=document.createElement("div");wrap.className="tw";var table=document.createElement("table");table.className="grammar-table";var thead=document.createElement("thead"),tr=document.createElement("tr");t.columns.forEach(function(c){var th=document.createElement("th");th.textContent=c;tr.appendChild(th)});thead.appendChild(tr);table.appendChild(thead);var tbody=document.createElement("tbody");t.rows.forEach(function(row){var rr=document.createElement("tr");row.forEach(function(cell){var td=document.createElement("td");td.textContent=cell;rr.appendChild(td)});tbody.appendChild(rr)});table.appendChild(tbody);wrap.appendChild(table);root.appendChild(wrap)});(data.examples||[]).forEach(function(x){paragraph(x,"grammar-example")})}else{paragraph(fallback||"A ragozási végződések a mondatbeli szerepet, számot és személyt jelölik.");if(example && !(sentences||[]).length)paragraph(example,"grammar-example")}
- shuf(sentences || []).slice(0, 8).forEach(function(sample) {
+ var preview = shuf(sentences || []), firstFresh = preview.find(function(sample) { return sample.exam; });
+ if (firstFresh) preview = [firstFresh].concat(preview.filter(function(sample) { return sample !== firstFresh; }));
+ preview.slice(0, 8).forEach(function(sample) {
    paragraph(sample.latin + " — " + sample.translation, "grammar-example");
  });
  var done=document.createElement("div");done.className="grammar-check";done.setAttribute("aria-label","Nyelvtani áttekintés");done.textContent="✓";root.appendChild(done)}
@@ -2178,9 +2680,46 @@ function syntaxForms(sentences) {
 }
 
 // Each topic is a view of the shared records. A multi-topic example has just one answer and hint.
+function examLesson(title, grammar, words, rules, forms) {
+  var lesson = groupLesson(title, "Vegyes mondatgyakorlás", "", 0,
+    "Alkoss három latin mondatot, és fordíts le három másik mondatot magyarra.", grammar, words, rules[0]);
+  lesson.taskMode = "exam";
+  lesson.rules = rules;
+  lesson.forms = forms;
+  return lesson;
+}
+GROUPS.exam = {name:"Érettségi mondatgyakorlás", color:"#2588d8", independent:true, lessons:[
+  examLesson("Középszintű szókincs", "Keresd meg a ragozott igét. A főnevek esetéből állapítsd meg, ki cselekszik, és kire vagy mire irányul a cselekvés.",
+    ["corpus","fabula","porta","dea","insula","civis","flumen","puer","audio","narro"], [
+      ruleQ("Mi mutatja, hogy a puerum tárgyként szerepelhet?", ["Az -um tárgyesetű végződés","Az -er alanyesetű végződés","A szórend","A többes szám"], "Az -um tárgyesetű végződés"),
+      ruleQ("Mit jelent az, hogy a corpus semlegesnemű?", ["Az alanyesete és a tárgyesete azonos alakú","Csak egyes száma van","Nincs tárgyesete","A dativusa mindig -um"], "Az alanyesete és a tárgyesete azonos alakú"),
+      ruleQ("Mi jelöli a többes szám harmadik személyét a narrant alakban?", ["-nt","-mus","-tis","-t"], "-nt")
+    ], [
+      ["corpus, corporis n. — genitivus singularis","corporis","A tő corpor-."],
+      ["insula, insulae f. — accusativus singularis","insulam","Az I. declinatio tárgyesete egyes számban -am."],
+      ["fabula, fabulae f. — accusativus pluralis","fabulās","A többes számú tárgyeset végződése -ās."],
+      ["puer, pueri m. — dativus singularis","puerō","A tő puer-."],
+      ["narrō — praesens, többes szám harmadik személy","narrant","A többes szám harmadik személyének ragja -nt."],
+      ["audiō — praesens, többes szám első személy","audīmus","A többes szám első személyének ragja -mus."]
+    ]),
+  examLesson("Emelt szintű szókincs", "A szótári alak és a vonzat alapján azonosítsd a szavakat. Összetett mondatokban az infinitivus ideje és a participium egyeztetése is befolyásolja a fordítást.",
+    ["foedus","grex","poeta","lyra","purgo","iudex","nuntius","quaero","cognosco","pax"], [
+      ruleQ("Hogyan viszonyul a venisse az ACI főigéjéhez?", ["Előidejű","Egyidejű","Utóidejű","Felszólítást fejez ki"], "Előidejű"),
+      ruleQ("Milyen esetben áll a pace facta mindkét tagja?", ["Ablativusban","Dativusban","Accusativusban","Genitivusban"], "Ablativusban"),
+      ruleQ("Mit fejez ki a gerundivum a liber legendus est mondatban?", ["Kötelezettséget","Tiltást","Befejezett múltat","Képességet"], "Kötelezettséget")
+    ], [
+      ["foedus, foederis n. — accusativus pluralis","foedera","A semlegesnemű többes szám végződése itt -a."],
+      ["grex, gregis m. — accusativus singularis","gregem","A tő greg-."],
+      ["pax, pacis f. — ablativus singularis","pāce","A tő pāc-."],
+      ["lyra, lyrae f. — genitivus singularis","lyrae","Az I. declinatio genitivusa -ae."],
+      ["veniō — infinitivus perfecti activi","vēnisse","A perfectumtőhöz az -isse járul."],
+      ["legendus, -a, -um — egészítsd ki: epistula ___ est","legenda","Az epistula nőnemű, egyes számú alany."]
+    ])
+]};
+TOPICS.push({name:GROUPS.exam.name, group:"exam", icon:"Æ", color:GROUPS.exam.color, center:true});
 var CORE_LEVELS = [1,1,2,3,1,2,1,5,1,1,1,3];
 var TOPIC_LEVELS = Object.assign({plural:1, accusative:1, verbs:1, genitive:1, dative:1, ablative:1,
-  thirdConjugation:3, past:5, future:5}, DECLENSION_GROUP_LEVEL);
+  thirdConjugation:3, past:5, future:5, exam:5}, DECLENSION_GROUP_LEVEL);
 function bindLessonBank(group, index, lesson) {
   var id = group + "-" + index;
   var isCore = group === "core";
@@ -2191,11 +2730,14 @@ function bindLessonBank(group, index, lesson) {
   lesson.sentences = SENTENCE_BANK.filter(function(sample) {
     if (sample.level > limit || !(sample.tags.includes(id) || sample.tags.includes(group))) return false;
     return !allowedNouns || sample.words.every(function(key) {
-      return !declensionForKey(key) || allowedNouns.has(key);
+      var word = WORD_BY_KEY.get(key);
+      return !word.declension || allowedNouns.has(key) || (sample.exam && word.vocabularyOnly && word.declension <= declension);
     });
   });
   var words = allowedNouns ? Array.from(allowedNouns) : lesson.words.slice();
-  if (!allowedNouns) lesson.sentences.forEach(function(sample) { words.push.apply(words, sample.words); });
+  if (group !== "exam") lesson.sentences.forEach(function(sample) {
+    if (!allowedNouns || sample.exam) words.push.apply(words, sample.words);
+  });
   lesson.words = uniqueKeys(words);
 
   var foundation = isCore && FOUNDATION_PRACTICE[index];
@@ -2209,7 +2751,8 @@ function bindLessonBank(group, index, lesson) {
   INFLECTION_BANK[id] = uniquePracticeRows(forms);
   lesson.forms = INFLECTION_BANK[id];
   if (lesson.sentences.length && !isCore) {
-    var example = shuf(lesson.sentences)[0];
+    var fresh = lesson.sentences.filter(function(sample) { return sample.exam; });
+    var example = shuf(fresh.length ? fresh : lesson.sentences)[0];
     lesson.example = example.latin + " — " + example.translation;
   }
 }
@@ -2319,7 +2862,13 @@ function makeTasks(baseLesson, groupLesson, index) {
   var lesson = groupLesson || baseLesson;
   var id = lessonSession.groupKey ? lessonSession.groupKey + "-" + lessonSession.groupIndex : "core-" + index;
   var tasks = [];
-  shuf(lesson.words).slice(0, 3).forEach(function(key) { tasks.push({type:"word", word:key}); });
+  var samples = pickPracticeSentences(lesson.sentences, 6);
+  var exampleWords = uniqueKeys(samples.flatMap(function(sample) { return sample.words; }));
+  var focusWords = shuf(exampleWords.filter(function(key) { return WORD_BY_KEY.get(key).examLevel; }));
+  var words = focusWords.slice(0, lesson.taskMode === "exam" ? 3 : 1);
+  uniqueKeys(words.concat(shuf(lesson.words))).slice(0, 3).forEach(function(key) {
+    tasks.push({type:"word", word:key});
+  });
   var rules = shuf(lesson.rules);
   for (var r = 0; r < 3; r++) tasks.push({type:"grammar", check:rules[r % rules.length]});
   var forms = shuf(INFLECTION_BANK[id]);
@@ -2327,16 +2876,39 @@ function makeTasks(baseLesson, groupLesson, index) {
   var usedKeys = new Set();
   for (var f = 0; forms.length && f < 6; f++) {
     var template = forms[f % forms.length];
-    tasks.push({type:"inflection", data:lesson.taskMode === "syntax" ? template : bankInflectionData(template, allowedNouns, usedKeys)});
+    tasks.push({type:"inflection", data:lesson.taskMode === "syntax" || lesson.taskMode === "exam" ? template : bankInflectionData(template, allowedNouns, usedKeys)});
   }
-  pickPracticeSentences(lesson.sentences, 3).forEach(function(sample) { tasks.push({type:"sentence", sentence:sample}); });
+  samples.forEach(function(sample, i) {
+    tasks.push({type:i % 2 === 0 ? "sentence" : "translation", sentence:sample});
+  });
   return shuf(tasks);
 }
 
 function beginLesson(){var i=lessonSession.lesson,l=C.lessons[i],groupKey=lessonSession.groupKey,groupIndex=lessonSession.groupIndex,item=lessonSession.groupItem;lessonSession={lesson:i,groupKey:groupKey,groupIndex:groupIndex,groupItem:item,tasks:makeTasks(l,item,i),at:0,pick:[],firstTryCorrect:0};$("lessonIntro").hidden=true;$("lessonExercise").hidden=false;$("lessonComplete").hidden=true;$("exerciseTitle").textContent=$("lessonTitle").textContent;document.body.classList.add("exercise-mode");showDetailChrome(true);syncExerciseViewport();renderTask()}
 function addAction(label,fn,filled){var b=document.createElement("button");b.className="btn"+(filled?" fill":"");b.textContent=label;b.onclick=fn;$("taskActions").appendChild(b)}
+function renderWrittenSentence(task, input) {
+  var toHungarian = task.type === "translation";
+  var sample = task.sentence;
+  var check = toHungarian ? checkTranslation : checkSentence;
+  $("taskPrompt").textContent = toHungarian ? "Fordítsd magyarra!" : "Írd be latinul!";
+  $("taskDetail").textContent = toHungarian ? sample.latin : sample.translation;
+  if (!toHungarian) {
+    $("taskDictionary").textContent = "Szótári alakok: " + sample.words.map(dictionaryForm).join(" · ");
+    $("taskDictionary").hidden = false;
+  }
+  input.hidden = false;
+  input.placeholder = toHungarian ? "Írd be a magyar fordításodat" : "Írd be a latin mondatot";
+  input.lang = toHungarian ? "hu" : "la";
+  input.onkeydown = function(event) { if (event.key === "Enter") { event.preventDefault(); check(); } };
+  input.onfocus = function() { setTimeout(keepTaskInputVisible, 120); };
+  $("taskFeedback").textContent = toHungarian ? "Fogalmazz a saját szavaiddal." : "A szórend szabad. Figyelj a szóalakokra és a ragokra.";
+  addAction("Ellenőrzés", check, true);
+  addAction("Törlés", function() { input.value = ""; input.focus(); }, false);
+  setTimeout(function() { if (!input.hidden && !input.disabled) input.focus(); }, 100);
+}
 function renderTask(){
  resetKeyboardLayout();var s=lessonSession,t=s.tasks[s.at],box=$("taskOptions"),input=$("taskInput"),actions=$("taskActions");box.innerHTML="";input.hidden=true;input.value="";input.disabled=false;actions.innerHTML="";$("taskDictionary").hidden=true;$("taskDictionary").textContent="";$("taskFeedback").textContent="";
+ $("taskFeedback").style.color="";input.lang="la";
  $("lessonStep").textContent="Feladat "+(s.at+1)+" / "+s.tasks.length;$("lessonBar").style.width=(100*s.at/s.tasks.length)+"%";
  if(t.type==="word"){
   var entry = WORD_BY_KEY.get(t.word);
@@ -2355,8 +2927,7 @@ function renderTask(){
   $("taskPrompt").textContent="Írd be a kért alakot!";$("taskDetail").textContent=t.data[0];input.hidden=false;input.value="";input.placeholder="Írd be a latin alakot";input.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();checkInflection()}};input.onfocus=function(){setTimeout(keepTaskInputVisible,120)};
   $("taskFeedback").textContent="Figyeld meg a szótári alakot, az esetet vagy az ige személyét és számát.";addAction("Ellenőrzés",checkInflection,true);addAction("Törlés",function(){input.value="";input.focus()},false);setTimeout(function(){input.focus();setTimeout(keepTaskInputVisible,180)},100)
  }else{
-  var q=t.sentence,wordKeys=q.words,hint=wordKeys.map(function(k){return dictionaryForm(k)}).join(" · ");$("taskPrompt").textContent="Írd be latinul!";$("taskDetail").textContent=q.translation;$("taskDictionary").textContent="Szótári alakok: "+hint;$("taskDictionary").hidden=false;input.hidden=false;input.value="";input.placeholder="Írd be a latin mondatot";input.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();checkSentence()}};input.onfocus=function(){setTimeout(keepTaskInputVisible,120)};
-  $("taskFeedback").textContent="A szórend szabad; a szóalakokra és a ragokra figyelj.";addAction("Ellenőrzés",checkSentence,true);addAction("Törlés",function(){input.value="";input.focus()},false);setTimeout(function(){input.focus();setTimeout(keepTaskInputVisible,180)},100)
+  renderWrittenSentence(t, input);
  }
 }
 function chooseTask(button,ok,success,answer){
@@ -2370,16 +2941,55 @@ function resetKeyboardLayout(){document.body.classList.remove("keyboard-open")}
 if(window.visualViewport){window.visualViewport.addEventListener("resize",function(){syncExerciseViewport();setTimeout(keepTaskInputVisible,100)});window.visualViewport.addEventListener("scroll",function(){syncExerciseViewport();setTimeout(keepTaskInputVisible,80)})}
 function normalizedSentence(text){return text.toLowerCase().normalize("NFD").replace(/[\u0304]/g,"").normalize("NFC").replace(/[.,;:!?]/g," ").trim().split(/\s+/).filter(Boolean).sort().join(" ")}
 function normalizedForm(text){return String(text||"").toLowerCase().normalize("NFD").replace(/[\u0304\u0301]/g,"").normalize("NFC").trim().replace(/[.,;:!?]$/g,"")}
+function normalizedHungarian(text) {
+  return text.normalize("NFC").toLocaleLowerCase("hu").replace(/[.,;:!?„”"…()]/g, " ").trim().replace(/\s+/g, " ");
+}
+function checkTranslation() {
+  var task = lessonSession.tasks[lessonSession.at], input = $("taskInput");
+  if (task.type !== "translation" || input.disabled) return;
+  if (!input.value.trim()) {
+    $("taskFeedback").textContent = "Előbb írd be a magyar fordításodat.";
+    return;
+  }
+  input.disabled = true;
+  resetKeyboardLayout();
+  if (normalizedHungarian(input.value) === normalizedHungarian(task.sentence.translation)) {
+    gradeTranslation(task, true);
+    return;
+  }
+  $("taskFeedback").textContent = "Mintafordítás: " + task.sentence.translation + " Hasonlítsd össze a saját fordításoddal.";
+  $("taskActions").innerHTML = "";
+  addAction("Azonos a jelentés", function() { gradeTranslation(task, true); }, true);
+  addAction("Javításra szorult", function() { gradeTranslation(task, false); }, false);
+}
+function gradeTranslation(task, correct) {
+  if (!lessonSession || task !== lessonSession.tasks[lessonSession.at] || task.graded) return;
+  task.graded = true;
+  if (correct) {
+    lessonSession.firstTryCorrect++;
+    st.xp = (st.xp || 0) + 5;
+    st.streak = (st.streak || 0) + 1;
+  } else {
+    st.streak = 0;
+  }
+  $("taskFeedback").textContent = (correct ? "Helyes fordítás. " : "Javítva. ") + "Mintafordítás: " + task.sentence.translation;
+  $("taskFeedback").style.color = correct ? "var(--ok)" : "var(--bad)";
+  $("taskActions").innerHTML = "";
+  addAction("Folytatás", nextTask, true);
+  save();
+  head();
+}
 function checkInflection(){var t=lessonSession.tasks[lessonSession.at],typed=$("taskInput").value.trim();if(!typed){$("taskFeedback").textContent="Írd be a kért alakot.";$("taskFeedback").style.color="var(--bad)";return}var correct=t.data[1].split("|").some(function(a){return normalizedForm(a)===normalizedForm(typed)});if(correct){if(!t.hadError)lessonSession.firstTryCorrect++;$("taskInput").disabled=true;$("taskFeedback").textContent="Helyes! "+t.data[2];$("taskFeedback").style.color="var(--ok)";st.xp=(st.xp||0)+5;st.streak=(st.streak||0)+1;save();head();$("taskActions").innerHTML="";addAction("Folytatás",nextTask,true)}else{t.hadError=true;$("taskFeedback").textContent="Még nem jó. Helyes alak: "+t.data[1].split("|")[0]+". "+t.data[2];$("taskFeedback").style.color="var(--bad)";st.streak=0;save();head()}}
 function checkSentence(){
  var s=lessonSession,t=s.tasks[s.at],q=t.sentence,typed=$("taskInput").value.trim();
+ if($("taskInput").disabled)return;
  if(!typed){$("taskFeedback").textContent="Írd be a latin mondatot.";$("taskFeedback").style.color="var(--bad)";return}
  if(normalizedSentence(typed)===normalizedSentence(q.latin)){if(!t.hadError)lessonSession.firstTryCorrect++;$("taskInput").disabled=true;$("taskFeedback").textContent="Helyes! A szórend változhat; a ragokat jól használtad. A mondat jelentése: "+q.translation;$("taskFeedback").style.color="var(--ok)";st.xp=(st.xp||0)+5;st.streak=(st.streak||0)+1;save();head();$("taskActions").innerHTML="";addAction("Folytatás",nextTask,true)}
- else{t.hadError=true;$("taskFeedback").textContent="Nem jó. A helyes megoldás: "+q.latin+". A szórend változhat, de a ragoknak és az igealaknak egyezniük kell.";$("taskFeedback").style.color="var(--bad)"}
+ else{t.hadError=true;$("taskFeedback").textContent="Nem jó. A helyes megoldás: "+q.latin.replace(/[.!?]$/, "")+". A szórend változhat, de a ragoknak és az igealaknak egyezniük kell.";$("taskFeedback").style.color="var(--bad)"}
 }
 function nextTask(){lessonSession.at++;lessonSession.pick=[];if(lessonSession.at>=lessonSession.tasks.length)finishLesson();else renderTask()}
 function finishLesson(){
- resetKeyboardLayout();var i=lessonSession.lesson,gk=lessonSession.groupKey,gi=lessonSession.groupIndex,wasDone=!!st.lessonsDone[i];st.lessonsDone[i]=true;var newly;if(gk){if(!st.groupDone)st.groupDone={};var groupId=gk+"-"+gi;newly=!st.groupDone[groupId];st.groupDone[groupId]=true}else newly=!wasDone;if(newly)st.xp=(st.xp||0)+10;save();head();$("lessonExercise").hidden=true;$("lessonComplete").hidden=false;
+ resetKeyboardLayout();var i=lessonSession.lesson,gk=lessonSession.groupKey,gi=lessonSession.groupIndex,wasDone=!!st.lessonsDone[i];if(gk!=="exam")st.lessonsDone[i]=true;var newly;if(gk){if(!st.groupDone)st.groupDone={};var groupId=gk+"-"+gi;newly=!st.groupDone[groupId];st.groupDone[groupId]=true}else newly=!wasDone;if(newly)st.xp=(st.xp||0)+10;save();head();$("lessonExercise").hidden=true;$("lessonComplete").hidden=false;
  var lessonLabel=gk?(gi+1)+". leckét a(z) "+GROUPS[gk].name+" témakörben":(i+1)+". leckét",total=lessonSession.tasks.length,percent=Math.round(100*lessonSession.firstTryCorrect/total);if(gk){if(!st.groupScores)st.groupScores={};var scoreKey=gk+"-"+gi;st.groupScores[scoreKey]=Math.max(Number(st.groupScores[scoreKey])||0,percent);save()}var completion=percent===100?"Teljesítetted a(z) "+lessonLabel+" 100%-ra.":"Teljesítetted a(z) "+lessonLabel+" feladatait, de az új lecke csak 100%-os eredménnyel nyílik meg. Próbáld újra a szabályokat.";$("completeText").textContent=completion+"\nElső próbálkozásra helyes: "+lessonSession.firstTryCorrect+" / "+total+" feladat ("+percent+"%)."
 }
 $("courseBack").onclick=backToCourse;$("completeBack").onclick=backToCourse;$("lessonStart").onclick=beginLesson;$("exerciseBack").onclick=function(){var input=$("taskInput");if(input)input.blur();document.body.classList.remove("exercise-mode","keyboard-open");$("lessonExercise").hidden=true;$("lessonComplete").hidden=true;$("lessonIntro").hidden=false;showDetailChrome(true)};$("grammarOpen").onclick=function(){$("lessonIntro").hidden=true;$("grammarPage").hidden=false};$("grammarBack").onclick=function(){$("grammarPage").hidden=true;$("lessonIntro").hidden=false};
