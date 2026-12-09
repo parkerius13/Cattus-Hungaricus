@@ -42,17 +42,17 @@ jobs:
           ! grep -q 'uses-permission:' permissions.txt
       - name: Check lesson and practice banks in the packaged app
         run: |
-          unzip -p Felis_Magyar.apk assets/www/index.html > "$RUNNER_TEMP/felis-index.html"
-          node scripts/check-course-banks.mjs "$RUNNER_TEMP/felis-index.html"
+          unzip -q Felis_Magyar.apk 'assets/www/*' -d "$RUNNER_TEMP/felis-packaged"
+          node scripts/check-course-banks.mjs "$RUNNER_TEMP/felis-packaged/assets/www/index.html"
       - name: Publish APK to repository downloads
         run: |
           mkdir -p downloads
-          cp Felis_Magyar.apk downloads/Felis_Magyar_v1.54.apk
+          cp Felis_Magyar.apk downloads/Felis_Magyar_v1.55.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add downloads/Felis_Magyar_v1.54.apk
+          git add downloads/Felis_Magyar_v1.55.apk
           if ! git diff --cached --quiet; then
-            git commit -m "Publish Felis Magyar 1.54 APK"
+            git commit -m "Publish Felis Magyar 1.55 APK"
             git push origin HEAD:main
           fi
       - uses: actions/upload-artifact@v4

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 // Exercise the HTML extracted from the signed APK in an isolated browser profile.
@@ -33,6 +33,41 @@ function checkPackagedCourse() {
     check(WORD_BANK.every(w => covered.has(w.key)), "A dictionary entry has no sentence");
     check(nounForm(WORD_BY_KEY.get("induciae"), "gen", false) === "", "Induciae must be plural");
     check(normalizedForm(nounForm(WORD_BY_KEY.get("littera"), "dat", true)) === "litteris", "Plural dative of littera");
+    const counts = new Map(WORD_BANK.map(w => [w.key, 0]));
+    for (const sample of records) {
+      for (const key of new Set(sample.words)) counts.set(key, counts.get(key)+1);
+      check(latinAnswerMatches(sample.latin, sample), "Canonical answer rejected: "+sample.latin);
+    }
+    for (const [key,count] of counts) check(count>=3, "Too few different examples for "+key);
+    check(TOPICS.every(t=>t.group || typeof t.lesson==="number" || t.route==="review"), "Course map has an inactive topic");
+    check(!isGroupUnlocked("adj1") && !isGroupUnlocked("sequence"), "Missing prerequisite in a new profile");
+    check(GROUPS.secondDeclension.lessons.length === 4 && GROUPS.thirdDeclension.lessons.length === 5 && GROUPS.fourthDeclension.lessons.length === 2, "Old lesson identifiers shifted");
+    for (const [k,c,p,answer] of [["mare","abl",false,"mari"],["mare","nom",true,"maria"],["mare","gen",true,"marium"],["animal","acc",true,"animalia"],["rex","gen",true,"regum"],["moenia","dat",true,"moenibus"],["cornu","dat",false,"cornu"],["castra","acc",true,"castra"],["maiores","dat",true,"maioribus"],["res publica","gen",true,"rerum publicarum"],["vis","acc",false,"vim"]]) {
+      check(nounForm(WORD_BY_KEY.get(k),c,p).split("|").map(normalizedForm).includes(answer), "Incorrect noun form: "+k+" "+c);
+    }
+    check(!nounForm(WORD_BY_KEY.get("moenia"),"acc",false) && !nounForm(WORD_BY_KEY.get("iussus"),"gen",true), "Defective noun admitted a spurious form");
+    check(!WORD_BANK.some(w=>w.part==="noun" && w.vocabularyOnly), "Noun excluded from practice");
+    const causation={latin:"Sic respondeo, quia ita sentio."};
+    check(latinAnswerMatches("quia ita sentio respondeo sic",causation) && !latinAnswerMatches("sic sentio quia ita respondeo",causation), "Clause boundary lost");
+    check(latinAnswerMatches("Rosam puella non amat",{latin:"Puella rosam non amat"}) && !latinAnswerMatches("Non puella rosam amat",{latin:"Puella rosam non amat"}), "Negation scope lost");
+    check(!latinAnswerMatches("Rex legatum consulit",{latin:"Rex legato consulit"}), "Wrong case accepted");
+    check(verbForms("scribo","ind","plup","act")[2]==="scripserat" && verbForms("capio","sub","impf","act")[0]==="caperem" && verbForms("audio","sub","perf","pass","f")[5]==="auditae sint","Wrong verb form");
+    for (const k of Object.keys(verbModels)) for (const m of ["ind","sub"]) for(const t of m==="ind"?indTenses:subTenses) for(const v of ["act","pass"]) check(verbForms(k,m,t,v,"f").length===6,"Incomplete paradigm "+k);
+    document.querySelector('[data-open="olvasas"]').click();
+    check(!$("olvasas").hidden, "Readings inaccessible");
+    for(const [i,r] of FELIS_READINGS.entries()) {
+      $("readingPick").value=String(i);
+      $("readingPick").dispatchEvent(new Event("change"));
+      check(r.sentences.length>=3 && r.sentences.length<=5 && r.sentences.every(la=>SENTENCE_BANK.some(s=>s.latin===la)),"Reading bypassed bank");
+      $("readingInput").value=r.answers[0]; $("readingAnswer").click();
+      check($("readingFeedback").textContent.startsWith("Helyes"),"Reading answer rejected");
+    }
+    showPanel("kviz"); $("reviewStart").click();
+    check(lessonSession.review && new Set(lessonSession.tasks.map(t=>t.sentence)).size===3, "Review round not launched");
+    for(let i=0;i<3;i++){const t=lessonSession.tasks[i];$("taskInput").value=t.sentence.translation;$("taskActions").firstElementChild.click();$("taskActions").firstElementChild.click();}
+    check(!$("lessonComplete").hidden && $("completeText").textContent.includes("3 / 3") && !Object.keys(st.groupScores).length,"Review score or course progress corrupted");
+    $("completeBack").click();check(!$("kviz").hidden,"Review did not return to its tab");
+    showPanel("tanulas");
     const used = new Set();
     Object.values(GROUPS).forEach(group => group.lessons.forEach(lesson => lesson.sentences.forEach(s => used.add(s))));
     C.lessons.forEach(lesson => lesson.sentences.forEach(s => used.add(s)));
@@ -135,13 +170,14 @@ function checkPackagedCourse() {
 const directory = mkdtempSync(join(tmpdir(), "felis-course-"));
 try {
   const html = readFileSync(process.argv[2], "utf8");
+  cpSync(dirname(process.argv[2]), directory, { recursive: true });
   const page = join(directory, "index.html");
   const script = "<script>(" + checkPackagedCourse.toString() + ")();</script>";
   writeFileSync(page, html.replace("</body>", () => script + "</body>"));
   const dom = execFileSync(process.env.CHROME_BIN || "google-chrome", [
     "--headless", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage", "--disable-background-networking",
     "--no-first-run", "--user-data-dir=" + join(directory, "profile"), "--dump-dom", pathToFileURL(page).href
-  ], { encoding: "utf8", maxBuffer: 4 * 1024 * 1024, timeout: 60000 });
+  ], { encoding: "utf8", maxBuffer: 4 * 1024 * 1024, timeout: 150000 });
   const result = dom.match(/<output data-bank-check="(ok|error)" data-detail="([^"]*)"/);
   if (!result || result[1] !== "ok") throw new Error(result?.[2] || "The app did not finish its bank check");
   console.log(result[2]);
