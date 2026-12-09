@@ -37,8 +37,12 @@ function checkDidactics(check) {
   openGroup("plural");
   $("groupLessons").querySelector("button").click();
   check(lessonSession.guided && !$("scenePanel").hidden && $("scenePair").children.length===2, "New learner missed the observation");
-  $("lessonStart").click();
-  const firstTasks=lessonSession.tasks, intro=guideByLesson.get("plural-0");
+  $("grammarOpen").click();
+  const previews=[...$("grammarContent").querySelectorAll(".grammar-example")];
+  const intro=guideByLesson.get("plural-0");
+  check(previews.length===2 && previews.every(el=>intro.pair.some(ref=>el.textContent.startsWith(ref))),"First grammar preview disclosed independent tasks");
+  $("grammarBack").click();$("lessonStart").click();
+  const firstTasks=lessonSession.tasks;
   check(firstTasks[0].observation && firstTasks.slice(6,12).every(t=>t.type==="inflection") &&
     firstTasks.slice(-6,-3).every(t=>t.type==="translation") && firstTasks.slice(-3).every(t=>t.type==="sentence"), "First lesson order");
   check(firstTasks.every(t=>!t.sentence || !intro.pair.includes(t.sentence.latin)), "First course gave away its final questions");

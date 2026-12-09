@@ -38,19 +38,29 @@ jobs:
       - run: |
           cp app/build/outputs/apk/debug/app-debug.apk Felis_Magyar.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Felis_Magyar.apk
-          signer() {
-            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$1" | awk '/^Signer #1 certificate SHA-256 digest:/ {print $NF}'
-          }
-          previous_signer="$(signer downloads/Felis_Magyar_v1.55.apk)"
-          test -n "$previous_signer" && test "$previous_signer" = "$(signer Felis_Magyar.apk)"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging Felis_Magyar.apk > badging.txt
-          grep -q "versionCode='57' versionName='1.56.0'" badging.txt
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions Felis_Magyar.apk | tee permissions.txt
           ! grep -q 'uses-permission:' permissions.txt
       - name: Check lesson and practice banks in the packaged app
         run: |
           unzip -q Felis_Magyar.apk 'assets/www/*' -d "$RUNNER_TEMP/felis-packaged"
           node scripts/check-course-banks.mjs "$RUNNER_TEMP/felis-packaged/assets/www/index.html"
+      - name: Verify the version and compatibility with Felis 1.55
+        run: |
+          tools_dir="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools_dir/aapt" dump badging Felis_Magyar.apk > badging.txt
+          sed -n '/^package:/p' badging.txt
+          grep -q "versionCode='57'" badging.txt
+          grep -q "versionName='1.56.0'" badging.txt
+          "$tools_dir/apksigner" verify --print-certs downloads/Felis_Magyar_v1.55.apk > old-cert.txt
+          "$tools_dir/apksigner" verify --print-certs Felis_Magyar.apk > new-cert.txt
+          for cert_file in old-cert.txt new-cert.txt; do
+            grep 'certificate SHA-256 digest:' "$cert_file"
+          done
+          signer_digest() {
+            awk '/certificate SHA-256 digest:/ {print $NF; exit}' "$1"
+          }
+          test -n "$(signer_digest old-cert.txt)"
+          test "$(signer_digest old-cert.txt)" = "$(signer_digest new-cert.txt)"
       - name: Publish APK to repository downloads
         run: |
           mkdir -p downloads

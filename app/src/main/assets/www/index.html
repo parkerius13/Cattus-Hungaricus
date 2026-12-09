@@ -2531,7 +2531,7 @@ var GRAMMAR_PAGES={
  "past-0":{intro:["Az imperfectum folyamatos vagy ismétlődő múltat jelöl. Az első ragozásban a -bā- időjelhez személyrag kapcsolódik."],tables:[{title:"amāre — imperfectum",columns:["Személy","Alak"],rows:[["én","amābam"],["te","amābās"],["ő","amābat"],["mi","amābāmus"],["ti","amābātis"],["ők","amābant"]]}],examples:["amābam — szerettem / éppen szerettem · amābant — szerettek"]},
  "future-0":{intro:["Az első igeragozás jövő idejét a -bi- elemről lehet felismerni. A személyrag a cselekvőt jelöli."],tables:[{title:"amāre — futurum",columns:["Személy","Alak"],rows:[["én","amābō"],["te","amābis"],["ő","amābit"],["mi","amābimus"],["ti","amābitis"],["ők","amābunt"]]}],examples:["amābō — szeretni fogok · amābunt — szeretni fognak"]}
 };
-function renderGrammarPage(key,fallback,example,sentences){var data=GRAMMAR_PAGES[key],root=$("grammarContent");root.innerHTML="";function paragraph(text,cls){var p=document.createElement("p");p.textContent=text;if(cls)p.className=cls;root.appendChild(p)}if(data){(data.intro||[]).forEach(function(x){paragraph(x)});(data.tables||[]).forEach(function(t){var h=document.createElement("h3");h.textContent=t.title;root.appendChild(h);var wrap=document.createElement("div");wrap.className="tw";var table=document.createElement("table");table.className="grammar-table";var thead=document.createElement("thead"),tr=document.createElement("tr");t.columns.forEach(function(c){var th=document.createElement("th");th.textContent=c;tr.appendChild(th)});thead.appendChild(tr);table.appendChild(thead);var tbody=document.createElement("tbody");t.rows.forEach(function(row){var rr=document.createElement("tr");row.forEach(function(cell){var td=document.createElement("td");td.textContent=cell;rr.appendChild(td)});tbody.appendChild(rr)});table.appendChild(tbody);wrap.appendChild(table);root.appendChild(wrap)});(data.examples||[]).forEach(function(x){paragraph(x,"grammar-example")})}else{paragraph(fallback||"A ragozási végződések a mondatbeli szerepet, számot és személyt jelölik.");if(example && !(sentences||[]).length)paragraph(example,"grammar-example")}
+function renderGrammarPage(key,fallback,example,sentences,guided){var data=GRAMMAR_PAGES[key],root=$("grammarContent");root.innerHTML="";function paragraph(text,cls){var p=document.createElement("p");p.textContent=text;if(cls)p.className=cls;root.appendChild(p)}if(data){(data.intro||[]).forEach(function(x){paragraph(x)});(data.tables||[]).forEach(function(t){var h=document.createElement("h3");h.textContent=t.title;root.appendChild(h);var wrap=document.createElement("div");wrap.className="tw";var table=document.createElement("table");table.className="grammar-table";var thead=document.createElement("thead"),tr=document.createElement("tr");t.columns.forEach(function(c){var th=document.createElement("th");th.textContent=c;tr.appendChild(th)});thead.appendChild(tr);table.appendChild(thead);var tbody=document.createElement("tbody");t.rows.forEach(function(row){var rr=document.createElement("tr");row.forEach(function(cell){var td=document.createElement("td");td.textContent=cell;rr.appendChild(td)});tbody.appendChild(rr)});table.appendChild(tbody);wrap.appendChild(table);root.appendChild(wrap)});if(!guided)(data.examples||[]).forEach(function(x){paragraph(x,"grammar-example")})}else{paragraph(fallback||"A ragozási végződések a mondatbeli szerepet, számot és személyt jelölik.");if(example && !(sentences||[]).length)paragraph(example,"grammar-example")}
  var preview = shuf(sentences || []), firstFresh = preview.find(function(sample) { return sample.exam; });
  if (firstFresh) preview = [firstFresh].concat(preview.filter(function(sample) { return sample !== firstFresh; }));
  preview.slice(0, 8).forEach(function(sample) {
@@ -2970,11 +2970,36 @@ function renderCourse(){
  root.innerHTML="";root.appendChild(fragment)
 }
 
-function openLesson(i,groupItem,groupIndex){
- $("completeBack").textContent="Vissza a tanulási úthoz";
- if(currentGroupKey?!isGroupLessonUnlocked(currentGroupKey,groupIndex):!isUnlocked(i))return;lessonSession=null;$("courseMap").hidden=true;$("lessonPage").hidden=false;$("lessonIntro").hidden=false;$("lessonExercise").hidden=true;$("lessonComplete").hidden=true;
- var l=C.lessons[i]||groupItem,custom=!!(groupItem&&typeof groupItem==="object");$("grammarPage").hidden=true;$("lessonUnit").textContent=currentGroupKey?GROUPS[currentGroupKey].name:(C.units.find(function(u){return u.lessons.indexOf(i)>=0})||{name:"Tanulás"}).name;$("courseBack").textContent="← "+(currentGroupKey?GROUPS[currentGroupKey].name:"Témakörök");$("lessonTitle").textContent=(custom?(groupIndex+1)+". lecke":(i+1)+". lecke")+" – "+(custom?groupItem.title:(groupItem||l.title));$("grammarTitle").textContent=custom?groupItem.title:l.title;$("lessonGoal").textContent=custom&&groupItem.goal?groupItem.goal:l.goal;renderGrammarPage(custom?(currentGroupKey+"-"+groupIndex):( "core-"+i),custom&&groupItem.grammar?groupItem.grammar:l.grammar,custom&&groupItem.example?groupItem.example:l.example,(custom?groupItem:l).sentences);
- var list=$("lessonWords"),displayWords=custom&&groupItem.words?groupItem.words:l.words;list.innerHTML="";displayWords.forEach(function(word){var entry=WORD_BY_KEY.get(word);if(!entry)return;var row=document.createElement("div");row.className="vocab-row";var latin=document.createElement("b");latin.textContent=entry.form;var hu=document.createElement("span");hu.textContent=entry.meaning;row.appendChild(latin);row.appendChild(hu);list.appendChild(row)});lessonSession={lesson:i,groupKey:currentGroupKey,groupIndex:groupIndex,groupItem:custom?groupItem:null};openLessonGuide(lessonSession)
+function openLesson(i,groupItem,groupIndex) {
+  if (currentGroupKey ? !isGroupLessonUnlocked(currentGroupKey,groupIndex) : !isUnlocked(i)) return;
+  const custom = !!groupItem && typeof groupItem === "object";
+  const base = C.lessons[i] || groupItem, lesson = custom ? groupItem : base;
+  lessonSession = {lesson:i,groupKey:currentGroupKey,groupIndex,groupItem:custom ? groupItem : null};
+  const id = sessionLessonId(lessonSession);
+  $("completeBack").textContent = "Vissza a tanulási úthoz";
+  $("courseMap").hidden = true;
+  $("lessonPage").hidden = $("lessonIntro").hidden = false;
+  $("lessonExercise").hidden = $("lessonComplete").hidden = $("grammarPage").hidden = true;
+  const group = currentGroupKey && GROUPS[currentGroupKey];
+  $("lessonUnit").textContent = group ? group.name : (C.units.find(u => u.lessons.includes(i))?.name || "Tanulás");
+  $("courseBack").textContent = "← " + (group ? group.name : "Témakörök");
+  $("lessonTitle").textContent = ((custom ? groupIndex : i)+1) + ". lecke – " + (custom ? lesson.title : groupItem || lesson.title);
+  $("grammarTitle").textContent = lesson.title;
+  $("lessonGoal").textContent = lesson.goal || base.goal;
+  openLessonGuide(lessonSession);
+  const preview = lessonSession.guided ? guideByLesson.get(id).pair.map(ref => learningSentences.get(ref)) : lesson.sentences;
+  renderGrammarPage(id,lesson.grammar || base.grammar,lesson.example || base.example,preview,lessonSession.guided);
+  const list = $("lessonWords");
+  list.innerHTML = "";
+  (lesson.words || base.words).forEach(key => {
+    const entry = WORD_BY_KEY.get(key);
+    if (!entry) return;
+    const row = document.createElement("div");
+    row.className = "vocab-row";
+    appendText(row,"b",entry.form);
+    appendText(row,"span",entry.meaning);
+    list.appendChild(row);
+  });
 }
 function backToCourse(){if(lessonSession && lessonSession.review){leaveReviewRound();return;}document.body.classList.remove("exercise-mode","keyboard-open");lessonSession=null;$("lessonPage").hidden=true;$("grammarPage").hidden=true;if(currentGroupKey){openGroup(currentGroupKey)}else{$("groupPage").hidden=true;$("courseMap").hidden=false;showDetailChrome(false);renderCourse()}}
 var NOUN_BY_LEMMA = new Map(WORD_BANK.filter(function(w) { return w.declension; }).map(function(w) {
