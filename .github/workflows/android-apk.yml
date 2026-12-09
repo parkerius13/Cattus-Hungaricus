@@ -34,9 +34,12 @@ jobs:
           if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ] || [ ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]; then
             sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
           fi
-      - run: gradle --no-daemon :app:assembleDebug
+      - run: gradle --no-daemon :app:signingReport :app:assembleDebug
       - run: |
-          cp app/build/outputs/apk/debug/app-debug.apk Felis_Magyar.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
+            --ks "$HOME/.android/debug.keystore" --ks-key-alias androiddebugkey \
+            --ks-pass pass:android --key-pass pass:android \
+            --out Felis_Magyar.apk app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Felis_Magyar.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions Felis_Magyar.apk | tee permissions.txt
           ! grep -q 'uses-permission:' permissions.txt
@@ -59,6 +62,14 @@ jobs:
           signer_digest() {
             awk '/certificate SHA-256 digest:/ {print $NF; exit}' "$1"
           }
+          if ! cmp -s old-cert.txt new-cert.txt; then
+            for previous in downloads/Felis_Magyar_v1.5{3,4}.apk; do
+              if [ -f "$previous" ]; then
+                echo "$previous"
+                "$tools_dir/apksigner" verify --print-certs "$previous" | sed -n '/certificate DN:/p; /certificate SHA-256 digest:/p'
+              fi
+            done
+          fi
           test -n "$(signer_digest old-cert.txt)"
           test "$(signer_digest old-cert.txt)" = "$(signer_digest new-cert.txt)"
       - name: Publish APK to repository downloads
