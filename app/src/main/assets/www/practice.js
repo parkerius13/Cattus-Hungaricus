@@ -3,28 +3,83 @@ function latinTokens(text) {
   return normalizedForm(text).replace(/[^a-z\s]/g, " ").trim().split(/\s+/).filter(Boolean);
 }
 const subordinateMarkers = new Set("ubi quando quomodo quare quoniam utrum quis quid cur quod quem cui cuius quanta qualis num quia quoniam si nisi ut ne quin donec postquam priusquam quamquam dum num utrum".split(" "));
+const coordinated = new Set(["et","sed","aut","nec","neque","atque","ac"]);
+const prepositionCases = {a:"abl",ab:"abl",ex:"abl",e:"abl",de:"abl",sine:"abl",pro:"abl",cum:"abl",coram:"abl",ad:"acc",per:"acc",propter:"acc",apud:"acc",inter:"acc",contra:"acc",ante:"acc",post:"acc",trans:"acc",ultra:"acc",praeter:"acc",in:"acc abl",sub:"acc abl",super:"acc abl"};
+let formsByCase, modifierForms, finiteForms;
+function buildWordRoles() {
+  if(formsByCase) return;
+  formsByCase={acc:new Set(),abl:new Set(),nom:new Set()};
+  modifierForms=new Set("hoc hanc hac his hos has hunc illum illam illo illa illis istum istam isto istis ista quo qua quem quam quibus eo ea eum eam eos eas eodem eandem eundem ipsis ipso ipsa ipsum ipsam uno una duobus duabus tribus tres tria quattuor centum mille".split(" "));
+  finiteForms=new Set();
+  for(const w of WORD_BANK) {
+    if(w.declension) {
+      for(const c of Object.keys(formsByCase)) for(const plural of [false,true]) {
+        for(const v of (nounForm(w,c,plural)||"").split("|")) if(v) formsByCase[c].add(normalizedForm(v));
+      }
+    } else if(w.part==="adjective" || w.part==="pronoun") {
+      const dict=normalizedForm(w.form).split(/[,; ]+/),first=dict[0];
+      const declStem=first.replace(/(?:us|is)$/,"");
+      const second=dict[1]||"", simple=second.replace(/(?:is|a)$/,"");
+      [declStem,simple].filter(stem=>stem.length>1 && /^[a-z]+$/.test(stem)).forEach(stem=>{
+        for(const end of ["um","am","o","a","is","os","as","em","i","e","ibus","es","ia","iora","iore","iorem","ioribus"])modifierForms.add(stem+end);
+      });
+    } else if(w.part==="verb") finiteForms.add(normalizedForm(w.form.split(",")[0]));
+  }
+  for(const key of Object.keys(verbModels).concat(Object.keys(irregularVerbs))) {
+    for(const mood of ["ind","sub"]) for(const tense of availableTenses(key,mood)) {
+      for(const voice of voiceOptions(key)) for(const form of verbForms(key,mood,tense,voice[0],"m")) {
+        const words=form.split(" ");finiteForms.add(words[words.length-1]);
+      }
+    }
+  }
+}
+function likelyFinite(token) {
+  buildWordRoles();
+  return finiteForms.has(token) || (/(?:nt|t|mus|tis)$/.test(token) && !formsByCase.nom.has(token) && !["et","ut","aut","at","post","velut","sicut"].includes(token));
+}
 function latinParts(text) {
-  const groups = [];
+  const groups=[];
   text.split(/[,;:!?—]+/).forEach(function(part) {
-    let current = [];
-    latinTokens(part).forEach(function(token) {
-      if (current.length && subordinateMarkers.has(token) && !(token === "ne" && current.includes("quidem"))) {
-        groups.push(current);
-        current = [];
+    let current=[];
+    const tokens=latinTokens(part);
+    tokens.forEach(function(token,i) {
+      const separatesVerbs=coordinated.has(token) && current.some(likelyFinite) && tokens.slice(i+1).some(likelyFinite);
+      if (current.length && (separatesVerbs || subordinateMarkers.has(token))) {
+        groups.push(current);current=[];
       }
       current.push(token);
     });
-    if (current.length) groups.push(current);
+    if(current.length)groups.push(current);
   });
   return groups;
 }
-function segmentMatches(expected, actual) {
-  if (expected.slice().sort().join(" ") !== actual.slice().sort().join(" ")) return false;
-  if (subordinateMarkers.has(expected[0]) && actual[0] !== expected[0]) return false;
-  const anchors = new Set(["non","haud","nec","neque","sine","propter","apud","inter","contra","pro","ab","ad","ex","de","in","sub","cum","super","per","ante","post","trans","ultra"]);
-  const temporalCum=expected[0]==="cum" && expected.some(w=>/(?:ret|rent|isset|issent|erat|erant|sit|sint)$/.test(w));
-  const pairs = words => words.flatMap((w,i) => anchors.has(w) && !(w==="cum" && temporalCum) && i+1<words.length ? [w+" "+words[i+1]] : []).sort().join("|");
-  return pairs(expected) === pairs(actual);
+function governedNoun(words,i) {
+  const cases=prepositionCases[words[i]].split(" ");
+  for(let j=i+1;j<words.length;j++) {
+    const w=words[j];
+    if(cases.some(c=>formsByCase[c].has(w)))return w;
+    if(!modifierForms.has(w))break;
+  }
+  return "";
+}
+function segmentMatches(expected,actual) {
+  if(expected.slice().sort().join(" ")!==actual.slice().sort().join(" "))return false;
+  const first=expected[0];
+  if((subordinateMarkers.has(first)||coordinated.has(first)) && actual[0]!==first)return false;
+  buildWordRoles();
+  const anchors=function(words) {
+    const bound=[];
+    words.forEach((w,i)=>{
+      if(["non","haud","nec","neque"].includes(w))bound.push(w+" "+(words[i+1]||""));
+      else if(prepositionCases[w]) {
+        const noun=governedNoun(words,i);
+        if(w==="cum" && !noun && i===0 && words.some(likelyFinite)) bound.push("cum:clause");
+        else bound.push(w+" "+(noun||words[i+1]||""));
+      }
+    });
+    return bound.sort().join("|");
+  };
+  return anchors(expected)===anchors(actual);
 }
 function latinAnswerMatches(input, sample) {
   const actual = latinTokens(input);
@@ -141,7 +196,7 @@ function renderReading() {
   $("readingAnswer").onclick=function() {
     const v=$("readingInput").value.trim();
     if (!v) { $("readingFeedback").textContent="Írd be a rövid latin választ.";return; }
-    const ok=r.answers.some(a=>latinTokens(a).join(" ")===latinTokens(v).join(" "));
+    const ok=r.answers.some(a=>latinAnswerMatches(v,{latin:a}));
     $("readingFeedback").textContent=(ok?"Helyes. ":"Mintaválasz: ")+r.answers[0]+".";
   };
 }

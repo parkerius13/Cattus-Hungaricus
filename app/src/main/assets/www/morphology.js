@@ -68,6 +68,7 @@ function nounForm(w, c, plural) {
   if (c === "gen") {
     if (w.key === "os (ossis)") return "ossium";
     if (w.key === "cor") return "cordium";
+    if (w.key === "caro") return "carnium";
     if (w.key === "frux") return "frūgum";
     if (bothGen.has(w.key)) return stem+"ium|"+stem+"um";
     return w.genitivePlural || stem + ["","ārum","ōrum",w.genitivePluralEnding || (pureI || mixedI.has(w.key) ? "ium" : "um"),"uum","ērum"][d];
@@ -76,6 +77,7 @@ function nounForm(w, c, plural) {
     if (["dea","filia"].includes(w.key)) return stem+"ābus|"+stem+"īs";
     return stem + ["","īs","īs","ibus","ibus","ēbus"][d];
   }
+  if (c === "acc" && ["civis","navis","hostis","finis","urbs"].includes(w.key)) return stem+"ēs|"+stem+"īs";
   if (neuter) return stem+(d === 4 ? "ua" : pureI ? "ia" : "a");
   return stem+(c === "acc" ? ["","ās","ōs","ēs","ūs","ēs"] : ["","ae","ī","ēs","ūs","ēs"])[d];
 }

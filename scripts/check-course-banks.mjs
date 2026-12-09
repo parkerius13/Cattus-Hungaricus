@@ -42,7 +42,7 @@ function checkPackagedCourse() {
     check(TOPICS.every(t=>t.group || typeof t.lesson==="number" || t.route==="review"), "Course map has an inactive topic");
     check(!isGroupUnlocked("adj1") && !isGroupUnlocked("sequence"), "Missing prerequisite in a new profile");
     check(GROUPS.secondDeclension.lessons.length === 4 && GROUPS.thirdDeclension.lessons.length === 5 && GROUPS.fourthDeclension.lessons.length === 2, "Old lesson identifiers shifted");
-    for (const [k,c,p,answer] of [["mare","abl",false,"mari"],["mare","nom",true,"maria"],["mare","gen",true,"marium"],["animal","acc",true,"animalia"],["rex","gen",true,"regum"],["moenia","dat",true,"moenibus"],["cornu","dat",false,"cornu"],["castra","acc",true,"castra"],["maiores","dat",true,"maioribus"],["res publica","gen",true,"rerum publicarum"],["vis","acc",false,"vim"]]) {
+    for (const [k,c,p,answer] of [["mare","abl",false,"mari"],["mare","nom",true,"maria"],["mare","gen",true,"marium"],["animal","acc",true,"animalia"],["rex","gen",true,"regum"],["caro","gen",true,"carnium"],["vas","dat",true,"vasis"],["moenia","dat",true,"moenibus"],["cornu","dat",false,"cornu"],["castra","acc",true,"castra"],["maiores","dat",true,"maioribus"],["res publica","gen",true,"rerum publicarum"],["vis","acc",false,"vim"]]) {
       check(nounForm(WORD_BY_KEY.get(k),c,p).split("|").map(normalizedForm).includes(answer), "Incorrect noun form: "+k+" "+c);
     }
     check(!nounForm(WORD_BY_KEY.get("moenia"),"acc",false) && !nounForm(WORD_BY_KEY.get("iussus"),"gen",true), "Defective noun admitted a spurious form");
@@ -50,6 +50,9 @@ function checkPackagedCourse() {
     const causation={latin:"Sic respondeo, quia ita sentio."};
     check(latinAnswerMatches("quia ita sentio respondeo sic",causation) && !latinAnswerMatches("sic sentio quia ita respondeo",causation), "Clause boundary lost");
     check(latinAnswerMatches("Rosam puella non amat",{latin:"Puella rosam non amat"}) && !latinAnswerMatches("Non puella rosam amat",{latin:"Puella rosam non amat"}), "Negation scope lost");
+    check(latinAnswerMatches("In magno horto pater laborat",{latin:"Pater in horto magno laborat."}),"Valid adjective placement rejected");
+    check(!latinAnswerMatches("Rex legit et puer venit",{latin:"Rex venit et puer legit."}),"Coordinated predicates exchanged");
+    check(verbForms("nolo","ind","pres","act")[1]==="non vis" && verbForms("loquor","sub","perf","dep","f")[5]==="locutae sint" && verbForms("audeo","ind","perf","semi","m")[2]==="ausus est" && verbForms("memini","ind","pres","act").length===0,"Irregular or defective verb forms");
     check(!latinAnswerMatches("Rex legatum consulit",{latin:"Rex legato consulit"}), "Wrong case accepted");
     check(verbForms("scribo","ind","plup","act")[2]==="scripserat" && verbForms("capio","sub","impf","act")[0]==="caperem" && verbForms("audio","sub","perf","pass","f")[5]==="auditae sint","Wrong verb form");
     for (const k of Object.keys(verbModels)) for (const m of ["ind","sub"]) for(const t of m==="ind"?indTenses:subTenses) for(const v of ["act","pass"]) check(verbForms(k,m,t,v,"f").length===6,"Incomplete paradigm "+k);
@@ -159,6 +162,18 @@ function checkPackagedCourse() {
     $("sentenceFocus").value = "";
     $("sentenceSearch").requestSubmit();
     check(!!activeSentence && !$("scheck").disabled, "Builder did not recover from empty search");
+    showPanel("szotar");
+    $("dictSearch").value="mare";$("dictSearch").dispatchEvent(new Event("input"));
+    const sea=[...$("dictList").querySelectorAll(".vocab-row")].find(row=>row.querySelector("button").textContent.startsWith("mare,"));
+    const buttons=sea.querySelectorAll("button");buttons[1].click();
+    check(lessonSession.focus==="mare" && lessonSession.tasks.length===3 && lessonSession.tasks.every(t=>t.sentence.words.includes("mare")), "Dictionary translation round lost its word");
+    $("exerciseBack").click();check(!$("szotar").hidden, "Dictionary review exit failed");
+    const seaRow=[...$("dictList").querySelectorAll(".vocab-row")].find(row=>row.querySelector("button").textContent.startsWith("mare,"));
+    seaRow.querySelectorAll("button")[2].click();check(!$("ragozas").hidden && $("nounParadigm").textContent.includes("maria"),"Dictionary paradigm failed");
+    $("nounDrill").click();check(!$("nounDrillBox").hidden && $("nounDrillPrompt").textContent.includes("mare"),"Noun form drill failed");
+    $("verbModel").value="audeo";$("verbModel").dispatchEvent(new Event("change"));
+    $("verbTense").value="perf";$("verbTense").dispatchEvent(new Event("change"));
+    check($("verbParadigm").textContent.includes("ausus est"),"Verb paradigm selector failed");
     report.dataset.bankCheck = "ok";
     report.dataset.detail = [WORD_BANK.length + " words", records.size + " examples", lessonCount + " lessons"].join(", ");
   } catch (error) {
