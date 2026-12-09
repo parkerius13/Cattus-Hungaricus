@@ -104,6 +104,8 @@ function latinAnswerMatches(input, sample) {
   });
 }
 function latinCorrection(input, sample) {
+  const pattern = patternFor(sample,input);
+  if (pattern) return pattern.note + " Mintamegoldás: " + sample.latin;
   const sameWords = normalizedSentence(input) === normalizedSentence(sample.latin);
   return (sameWords ? "A szóalakok megvannak. Ellenőrizd, melyik tagmondathoz tartozik az ige, és mire vonatkozik a tagadás vagy az elöljáró." : "Ellenőrizd a szavakat, az eseteket és az igealakot.") + " Mintamegoldás: " + sample.latin;
 }
@@ -186,6 +188,7 @@ function renderNounTable() {
 }
 function renderReading() {
   const r=FELIS_READINGS[Number($("readingPick").value)||0];
+  renderInference(r);
   $("readingText").textContent=r.sentences.join(" ");
   $("readingGloss").textContent=r.gloss;
   $("glossDetails").open=false;
@@ -206,6 +209,9 @@ function startReviewRound(key) {
   const pool=SENTENCE_BANK.filter(s=>focus ? s.words.includes(focus) : scope==="all" || s.level<=level);
   if (pool.length<3) return;
   const tasks=pickPracticeSentences(pool,3).map(sentence=>({type:"translation",sentence:sentence}));
+  launchPracticeRound(tasks,"Három mondat magyarra",{focus});
+}
+function launchPracticeRound(tasks,title,options) {
   showPanel("tanulas","kviz");
   currentGroupKey=null;
   $("courseMap").hidden=true;
@@ -215,8 +221,8 @@ function startReviewRound(key) {
   $("grammarPage").hidden=true;
   $("lessonComplete").hidden=true;
   $("lessonExercise").hidden=false;
-  $("exerciseTitle").textContent="Három mondat magyarra";
-  lessonSession={review:true,focus:focus,tasks:tasks,at:0,firstTryCorrect:0,pick:[]};
+  $("exerciseTitle").textContent=title;
+  lessonSession={review:true,title,tasks,at:0,firstTryCorrect:0,pick:[],...options};
   document.body.classList.add("exercise-mode");
   showDetailChrome(true);
   renderTask();
@@ -234,7 +240,9 @@ function finishReviewRound() {
   resetKeyboardLayout();
   $("lessonExercise").hidden=true;
   $("lessonComplete").hidden=false;
-  $("completeText").textContent="Három mondat magyarra. Helyes fordítás: "+score+" / 3 ("+Math.round(score*100/3)+"%).";
+  if (lessonSession.phraseGroup) finishPhraseMemory(lessonSession);
+  const total=lessonSession.tasks.length;
+  $("completeText").textContent=lessonSession.title+". Elsőre helyes: "+score+" / "+total+" ("+Math.round(score*100/total)+"%).";
   $("completeBack").textContent=lessonSession.focus?"Vissza a szótárhoz":"Vissza az ismétléshez";
 }
 function installPracticeViews() {
@@ -316,9 +324,11 @@ function pickNounDrill() {
   $("nounDrillPrompt").textContent=w.form+" — "+item[0];
   const input=$("nounDrillInput");
   input.value="";input.disabled=false;$("nounDrillFeedback").textContent="";input.focus();
+  const task={type:"inflection",data:[w.form+" — "+item[0],item[1],""]};
   $("nounDrillCheck").onclick=function(){
     if(!input.value.trim()){ $("nounDrillFeedback").textContent="Írd be a kért alakot.";return; }
     const ok=item[1].split("|").some(v=>normalizedForm(v)===normalizedForm(input.value));
+    if (!ok) rememberMistake(task,null);
     input.disabled=ok;
     $("nounDrillFeedback").textContent=(ok?"Helyes. ":"Mintamegoldás: ")+item[1].replace(/\|/g," / ")+".";
   };

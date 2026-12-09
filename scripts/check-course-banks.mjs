@@ -4,6 +4,135 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+function checkDidactics(check) {
+  function next() { $("taskActions").firstElementChild.click(); }
+  function answerTask(t) {
+    if (t.type==="word" || t.type==="grammar") {
+      const expected=t.type==="word" ? WORD_BY_KEY.get(t.word).meaning : t.check[t.check[5]+1];
+      [...$("taskOptions").children].find(b=>b.textContent===expected).click();
+    } else {
+      $("taskInput").value=t.type==="sentence" ? t.sentence.latin : t.type==="translation" ? t.sentence.translation : t.data[1].split("|")[0];
+      next();
+    }
+    next();
+  }
+  for (const [id,lesson] of lessonById) {
+    const guide=guideByLesson.get(id);
+    check(guide && guide.pair.every(la=>learningSentences.has(la)), "Missing observation in "+id);
+    check(lesson.sentences.filter(s=>!guide.pair.includes(s.latin)).length>=6, "Observation reused for independent writing in "+id);
+  }
+  for (const sample of SENTENCE_BANK) {
+    const points=translationChecks(sample);
+    check(points.length>=2 && points.every(([q,a])=>q.trim() && a.trim()), "Missing translation checkpoints: "+sample.latin);
+  }
+  for (const group of PHRASE_GROUPS) for (const entry of group.entries) for (const [ref,gap] of entry.uses)
+    check(learningSentences.get(ref)?.latin.includes(gap),"Missing collocation "+ref);
+  for (const p of reviewPatterns) for (const [ref,cue] of p.items)
+    check(learningSentences.has(ref) && latinTokens(cue).every(w=>latinTokens(ref).includes(w)), "Missing review cue "+ref);
+
+  const old=st;
+  st={...old,groupScores:{},groupDone:{},lessonsDone:{},sentenceHistory:[]};
+  delete st.learning;
+  showPanel("tanulas");
+  openGroup("plural");
+  $("groupLessons").querySelector("button").click();
+  check(lessonSession.guided && !$("scenePanel").hidden && $("scenePair").children.length===2, "New learner missed the observation");
+  $("lessonStart").click();
+  const firstTasks=lessonSession.tasks, intro=guideByLesson.get("plural-0");
+  check(firstTasks[0].observation && firstTasks.slice(6,12).every(t=>t.type==="inflection") &&
+    firstTasks.slice(-6,-3).every(t=>t.type==="translation") && firstTasks.slice(-3).every(t=>t.type==="sentence"), "First lesson order");
+  check(firstTasks.every(t=>!t.sentence || !intro.pair.includes(t.sentence.latin)), "First course gave away its final questions");
+  const rule=firstTasks[0].check;
+  [...$("taskOptions").children].find(b=>b.textContent!==rule[rule[5]+1]).click();
+  for (const task of firstTasks) answerTask(task);
+  check(st.groupScores["plural-0"]===94 && !isGroupLessonUnlocked("plural",1), "First error did not preserve the 100 percent gate");
+  st=JSON.parse(localStorage.getItem("felis"));
+  $("completeBack").click();$("groupLessons").querySelector("button").click();
+  check(!lessonSession.guided && $("scenePanel").hidden,"Completed first encounter did not persist");
+  $("lessonStart").click();
+  check(lessonSession.tasks.length===18 && lessonSession.tasks.every(t=>!t.observation),"Returning lesson was not mixed");
+  $("exerciseBack").click();$("courseBack").click();
+  st.learning.review={};
+
+  const source=learningSentences.get("Litteris lectis, rex legato respondet.");
+  launchPracticeRound([{type:"sentence",sentence:source}],"Mondatalkotás",{});
+  $("taskInput").value="Litteris lectis, rex legatum respondet.";next();
+  const id="pattern:respond";
+  check($("taskFeedback").textContent.includes("dativusban") && st.learning.review[id].due===dayNumber()+2, "Wrong case was not diagnosed and scheduled");
+  $("taskInput").value=source.latin;next();next();$("completeBack").click();
+  check($("dueStart").disabled && !$("dueSummary").textContent.includes("Ma esedékes"), "Immediate correction counted as a delayed recall");
+  st=JSON.parse(localStorage.getItem("felis"));
+  st.learning.review[id].due=dayNumber();
+  st.groupScores["exam-0"]=100;
+  showPanel("tanulas");openGroup("exam");$("groupLessons").querySelectorAll("button")[1].click();$("lessonStart").click();
+  const reserved=lessonSession.tasks.find(t=>t.reviewId===id);
+  check(reserved && reserved.sentence!==source && lessonSession.tasks.filter(t=>t.type==="sentence").length===3 &&
+    new Set(lessonSession.tasks.filter(t=>t.sentence).map(t=>t.sentence)).size===6,"Due problem did not enter a normal lesson in a new sentence");
+  $("exerciseBack").click();$("courseBack").click();showPanel("kviz");$("dueStart").click();
+  let active=lessonSession.tasks[0];
+  check(active.reviewId===id && active.sentence!==source && !$("lessonExercise").hidden,"Due review did not use a related new example");
+  $("taskInput").value="aliud";next();
+  check(st.learning.review[id].due===dayNumber()+2 && !st.learning.review[id].stage,"Failed recall was not postponed");
+  $("taskInput").value=active.sentence.latin;next();next();$("completeBack").click();
+  st.learning.review[id].due=dayNumber();showPanel("kviz");$("dueStart").click();
+  active=lessonSession.tasks[0];answerTask(active);$("completeBack").click();
+  check(st.learning.review[id].stage===1 && st.learning.review[id].due===dayNumber()+7,"Weekly consolidation was not scheduled");
+  st.learning.review[id].due=dayNumber();showPanel("kviz");$("dueStart").click();
+  answerTask(lessonSession.tasks[0]);$("completeBack").click();
+  check(!st.learning.review[id] && $("dueStart").disabled, "Mastered review was not retired");
+  const nounTask={type:"inflection",data:["mare, maris n. — genitivus pluralis","marium",""]};
+  rememberMistake(nounTask,null);
+  const formId="form:3:gen:1", formTask=reviewTask(formId,st.learning.review[formId],new Set());
+  check(formTask?.type==="inflection" && !formTask.data[0].startsWith("mare,") && formTask.data[0].endsWith("genitivus pluralis"),"A case error did not transfer to a different noun");
+
+  const aci=learningSentences.get("Rex dixit legatos venturos esse.");
+  const variants=TRANSLATION_NOTES[aci.latin].variants;
+  launchPracticeRound([{type:"translation",sentence:aci},{type:"translation",sentence:aci}],"Fordítás",{});
+  next();check($("taskRubric").hidden && !$("taskInput").disabled,"Checkpoints disclosed an empty answer");
+  $("taskInput").value=variants[1];next();
+  check(lessonSession.tasks[0].graded && $("taskRubric").textContent.includes("A közlés után.") && !$("taskRubric").hidden,"Correct future paraphrase or time checkpoint lost");
+  next();$("taskInput").value="A király azt mondta, hogy a követek már megérkeztek.";next();
+  check(!lessonSession.tasks[1].graded && $("taskRubric").textContent.includes("Kik jönnek?"),"Wrong relative tense was accepted automatically");
+  $("taskActions").children[1].click();next();$("completeBack").click();
+
+  for(const g of PHRASE_GROUPS) {
+    $("phrasePick").value=g.id;$("phraseStart").click();
+    check(lessonSession.tasks.length===3 && lessonSession.tasks.every(t=>t.type==="phrase" && !t.recall),"Collocation recognition did not start");
+    for(const t of lessonSession.tasks) {
+      check($("taskDetail").textContent.includes("________") && learningSentences.get(t.sentence.latin)===t.sentence,"Unbound phrase prompt");
+      [...$("taskOptions").children].find(b=>b.textContent===t.entry.phrase).click();next();
+    }
+    $("completeBack").click();$("phraseStart").click();
+    check(lessonSession.tasks.every(t=>t.recall),"Recognition did not lead to productive recall");
+    for(const t of lessonSession.tasks) {$("taskInput").value=t.gap;next();next();}
+    check($("completeText").textContent.includes("3 / 3"),"Phrase recall was not graded");$("completeBack").click();
+  }
+  showPanel("olvasas");
+  $("readingPick").value=String(FELIS_READINGS.findIndex(r=>r.title===CASTLE_INFERENCE.title));
+  $("readingPick").dispatchEvent(new Event("change"));
+  $("inferenceChoice").value=CASTLE_INFERENCE.choices[0];
+  $("inferenceCheck").click();check(!$("inferenceFeedback").textContent.includes(CASTLE_INFERENCE.evidence),"Inference revealed empty evidence");
+  $("inferenceEvidence").value="in arce manebimus";$("inferenceCheck").click();
+  check(!$("inferenceFeedback").textContent.startsWith("Helyes."),"Main clause accepted as a condition");
+  $("inferenceEvidence").value=CASTLE_INFERENCE.evidence.toUpperCase();$("inferenceCheck").click();
+  check($("inferenceFeedback").textContent.startsWith("Helyes."),"Valid evidence rejected");
+  for (const guide of ABSTRACT_GUIDES) {
+    const r=FELIS_READINGS.find(r=>r.title===guide.title);
+    $("abstractPick").value=guide.id;$("abstractPick").dispatchEvent(new Event("change"));
+    check(r.sentences.every(ref=>learningSentences.has(ref) && $("abstractText").textContent.includes(ref)),"Regesta bypassed the existing reading");
+    $("abstractCompare").click();check($("abstractResult").hidden && !$("abstractModel").textContent && !$("abstractText").querySelector("mark"),"Regesta disclosed evidence too soon");
+    $("abstractInput").value="Az olvasmány saját összefoglalása.";$("abstractCompare").click();
+    check(!$("abstractResult").hidden && $("abstractModel").textContent===guide.model &&
+      [...$("abstractText").querySelectorAll("mark")].map(el=>el.textContent).join("|")===guide.evidence.map(e=>e[1]).join("|"),"Regesta evidence or model missing");
+    $("abstractCriteria").querySelector("input").click();$("abstractGrade").click();
+    check(st.learning.abstracts[guide.id].best===1,"Regesta self-assessment missing");
+    $("abstractEdit").click();check(!$("abstractInput").disabled && $("abstractResult").hidden && $("abstractInput").value.length>0,"Regesta revision lost its draft");
+    $("abstractCompare").click();$("abstractNext").click();
+    check($("abstractPick").value!==guide.id && !$("abstractInput").value,"Next regesta reused its predecessor");
+  }
+  st=old;
+}
+
 // Exercise the HTML extracted from the signed APK in an isolated browser profile.
 function checkPackagedCourse() {
   const report = document.createElement("output");
@@ -174,8 +303,9 @@ function checkPackagedCourse() {
     $("verbModel").value="audeo";$("verbModel").dispatchEvent(new Event("change"));
     $("verbTense").value="perf";$("verbTense").dispatchEvent(new Event("change"));
     check($("verbParadigm").textContent.includes("ausus est"),"Verb paradigm selector failed");
+    checkDidactics(check);
     report.dataset.bankCheck = "ok";
-    report.dataset.detail = [WORD_BANK.length + " words", records.size + " examples", lessonCount + " lessons"].join(", ");
+    report.dataset.detail = [WORD_BANK.length + " words", records.size + " examples", lessonCount + " lessons", "guided and mixed practice, delayed feedback, collocations and regesta passed"].join(", ");
   } catch (error) {
     report.dataset.bankCheck = "error";
     report.dataset.detail = error.message;
@@ -187,7 +317,7 @@ try {
   const html = readFileSync(process.argv[2], "utf8");
   cpSync(dirname(process.argv[2]), directory, { recursive: true });
   const page = join(directory, "index.html");
-  const script = "<script>(" + checkPackagedCourse.toString() + ")();</script>";
+  const script = "<script>" + checkDidactics.toString() + "\n(" + checkPackagedCourse.toString() + ")();</script>";
   writeFileSync(page, html.replace("</body>", () => script + "</body>"));
   const dom = execFileSync(process.env.CHROME_BIN || "google-chrome", [
     "--headless", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage", "--disable-background-networking",

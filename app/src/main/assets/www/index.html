@@ -102,6 +102,16 @@ section#tanulas{padding-top:8px}
 #sentenceSearch input{width:auto;min-width:9em;flex:1}
 #sentenceSearch .btn{width:auto}
 .library-action{margin:0 0 1.25rem;width:100%}.reading-text{font:1.3rem/1.65 Georgia,serif}summary{font-weight:bold;cursor:pointer}select{max-width:100%;padding:.4rem;font:inherit}.paradigms label,#olvasas label,#kviz label{display:block;margin:.75rem 0}.paradigms [hidden]{display:none}
+#scenePanel ol,#taskRubric ul,#dueList{padding-inline-start:1.35em}
+#scenePair li,#sceneGloss li,#taskRubric li{margin:.4em 0}
+#taskRubric{padding:10px 14px;border-inline-start:3px solid var(--accent);margin-bottom:12px}
+#taskRubric p,#abstractText p{margin:.5em 0}
+#abstractCriteria label{display:flex;align-items:flex-start;gap:.55em;margin:.75em 0}
+#abstractCriteria input{width:auto;min-width:1.1em;margin-top:.3em}
+#abstractCard textarea{width:100%;min-height:6em;resize:vertical;font:inherit}
+#abstractText mark{color:inherit;background:transparent;text-decoration:underline;text-decoration-thickness:2px}
+#inferenceBox,#abstractResult{margin-block:1em}
+#taskDetail{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -125,11 +135,12 @@ section#tanulas{padding-top:8px}
 <div id="groupPage" hidden><div class="group-heading"><button class="group-back" id="groupBack" aria-label="Vissza a témakörökhöz">←</button><h2 id="groupTitle"></h2></div><div id="groupLessons" class="group-lessons"></div></div>
 <div id="lessonPage" hidden><button class="back-link" id="courseBack">← Tanulási útvonal</button>
  <div id="lessonIntro"><p class="eyebrow" id="lessonUnit"></p><h2 id="lessonTitle"></h2><p class="note" id="lessonGoal"></p>
+  <div class="card" id="scenePanel" hidden><h3>Figyeld meg a különbséget!</h3><p id="sceneContext"></p><ol id="scenePair"></ol><p id="sceneQuestion"></p><details id="sceneTranslations"><summary>A két példa magyarul</summary><ol id="sceneGloss"></ol></details></div>
   <button class="btn" id="grammarOpen">Nyelvtan</button><button class="btn fill" id="lessonStart">Feladat indítása</button>
   <div class="card"><h3>Szókincs</h3><div class="vocab-list" id="lessonWords"></div></div>
  </div>
  <div id="grammarPage" hidden><div class="group-heading"><button class="group-back" id="grammarBack" aria-label="Vissza a leckéhez">←</button><h2 id="grammarTitle"></h2></div><div id="grammarContent" class="grammar-content"></div></div>
- <div class="card lesson-exercise" id="lessonExercise" hidden><div class="exercise-topbar"><button id="exerciseBack" type="button" aria-label="Kilépés a feladatból">←</button><strong id="exerciseTitle">Gyakorlófeladat</strong></div><p class="sub" id="lessonStep"></p><div class="bar"><i id="lessonBar"></i></div><h3 id="taskPrompt"></h3><p class="latin-prompt" id="taskDetail"></p><p class="sentence-dictionary" id="taskDictionary" hidden></p><div id="taskOptions"></div><input id="taskInput" class="answer-input" type="text" maxlength="500" placeholder="Írd be a latin mondatot" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" hidden><p class="fb" id="taskFeedback" aria-live="polite"></p><div class="row" id="taskActions"></div></div>
+ <div class="card lesson-exercise" id="lessonExercise" hidden><div class="exercise-topbar"><button id="exerciseBack" type="button" aria-label="Kilépés a feladatból">←</button><strong id="exerciseTitle">Gyakorlófeladat</strong></div><p class="sub" id="lessonStep"></p><div class="bar"><i id="lessonBar"></i></div><h3 id="taskPrompt"></h3><p class="latin-prompt" id="taskDetail"></p><p class="sentence-dictionary" id="taskDictionary" hidden></p><div id="taskOptions"></div><input id="taskInput" class="answer-input" type="text" maxlength="500" placeholder="Írd be a latin mondatot" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" hidden><p class="fb" id="taskFeedback" aria-live="polite"></p><div id="taskRubric" hidden></div><div class="row" id="taskActions"></div></div>
  <div class="card lesson-complete" id="lessonComplete" hidden><div class="complete-mark">✓</div><h2>Lecke kész!</h2><p id="completeText"></p><button class="btn fill" id="completeBack">Vissza a tanulási úthoz</button></div>
 </div></section>
 <section id="olvasas" hidden>
@@ -138,7 +149,19 @@ section#tanulas{padding-top:8px}
   <p class="note" id="readingLabel"></p><p class="reading-text" lang="la" id="readingText"></p>
   <details id="glossDetails"><summary>Szómagyarázat</summary><p id="readingGloss"></p></details>
   <label for="readingInput" id="readingQuestion" lang="la"></label><input id="readingInput" class="answer-input" lang="la" autocomplete="off" placeholder="Rövid latin válasz">
-  <button class="btn" id="readingAnswer">Ellenőrzés</button><p class="fb" id="readingFeedback" aria-live="polite"></p></div>
+  <button class="btn" id="readingAnswer">Ellenőrzés</button><p class="fb" id="readingFeedback" aria-live="polite"></p>
+  <div id="inferenceBox" hidden><label for="inferenceChoice" id="inferenceQuestion"></label><select id="inferenceChoice"></select>
+  <label for="inferenceEvidence">Melyik latin tagmondat bizonyítja? Másold ki a si kötőszóval együtt.</label><input id="inferenceEvidence" class="answer-input" lang="la" autocomplete="off" spellcheck="false">
+  <button class="btn" id="inferenceCheck">Válasz ellenőrzése</button><p class="fb" id="inferenceFeedback" aria-live="polite"></p></div></div>
+  <details class="card" id="abstractCard"><summary><strong>Emelt szintű regeszta</strong></summary>
+  <label>Gyakorlószöveg <select id="abstractPick"></select></label><p class="note">A Felis saját olvasmányai</p>
+  <div class="reading-text" id="abstractText" lang="la"></div><p id="abstractPrompt"></p>
+  <label for="abstractInput">Saját regesztád 1–2 magyar mondatban</label><textarea id="abstractInput" lang="hu" maxlength="1600"></textarea>
+  <button class="btn fill" id="abstractCompare">Összevetés a mintával</button>
+  <div id="abstractResult" hidden><h3>Mintaregeszta</h3><p id="abstractModel"></p>
+  <fieldset><legend>Melyik elem szerepel a regesztádban?</legend><div id="abstractCriteria"></div></fieldset>
+  <div class="row"><button class="btn fill" id="abstractGrade">Önértékelés mentése</button><button class="btn" id="abstractEdit">Átdolgozom</button><button class="btn" id="abstractNext">Másik olvasmány</button></div></div>
+  <p class="fb" id="abstractFeedback" aria-live="polite"></p></details>
 </section>
 <section id="ragozas" hidden>
   <details class="card paradigms"><summary>Főnevek teljes ragozása</summary><label>Főnév <select id="nounModel"></select></label><p class="note" id="nounEntry"></p><div class="tw"><table id="nounParadigm"></table></div><button class="btn" id="nounDrill">Kérj egy alakot</button><div id="nounDrillBox" hidden><label id="nounDrillPrompt" for="nounDrillInput"></label><input id="nounDrillInput" class="answer-input" lang="la" autocomplete="off"><button class="btn" id="nounDrillCheck">Ellenőrzés</button><p class="fb" id="nounDrillFeedback" aria-live="polite"></p></div><p class="note">A gondolatjel az adott jelentésben kihagyott vagy ritka alakot jelöli.</p></details>
@@ -152,6 +175,8 @@ section#tanulas{padding-top:8px}
 </section>
 
 <section id="kviz" hidden>
+  <div class="card"><h2>Esedékes ismétlés</h2><p id="dueSummary"></p><ul id="dueList"></ul><button class="btn fill" id="dueStart">Korábbi hibáim gyakorlása</button></div>
+  <div class="card"><h2>Szókapcsolatok</h2><label>Helyzet <select id="phrasePick"></select></label><button class="btn" id="phraseStart">Szókapcsolatok gyakorlása</button></div>
   <div class="card"><h2>Három mondat magyarra</h2><label>Mondatok <select id="reviewScope"><option value="learned">A szintemről</option><option value="all">A teljes mondatbankból</option></select></label><button class="btn fill" id="reviewStart">Fordítás indítása</button></div>
   <div class="pills">
     <button class="pill" id="d1" aria-pressed="true">Latin → magyar</button>
@@ -213,6 +238,8 @@ section#tanulas{padding-top:8px}
 <script src="corpus.js"></script>
 <script src="course.js"></script>
 <script src="practice.js"></script>
+<script src="lesson-guides.js"></script>
+<script src="learning.js"></script>
 <script>
 var WORD_BANK = [
   {"key":"littera","form":"littera, litterae f.; pl. litterae","meaning":"betű; levél; irat; okirat","part":"noun","declension":1,"examLevel":"K"},
@@ -2216,7 +2243,7 @@ function showPanel(id,navId){
  var active=navId||((id==="tanulas"||id==="kviz"||id==="profil")?id:"profil");
  document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===active)});
  ["tanulas","ragozas","kviz","mondatok","alapok","szotar","profil","olvasas"].forEach(function(section){$(section).hidden=section!==id});
- if(id==="szotar")renderDictionary();if(id==="tanulas")renderCourse();if(id==="mondatok"&&(!built||completedDeclensionLevel()!==sentenceLevel))sent();if(id==="kviz"&&!$("qword").textContent)ask();head()
+ if(id==="szotar")renderDictionary();if(id==="tanulas")renderCourse();if(id==="mondatok"&&(!built||completedDeclensionLevel()!==sentenceLevel))sent();if(id==="kviz"){if(!$("qword").textContent)ask();refreshReviewList()}head()
 }
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){showPanel(b.dataset.t,b.dataset.t)}});
 document.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){showPanel(b.dataset.open,b.dataset.open==="olvasas"?"tanulas":"profil")}});
@@ -2351,7 +2378,7 @@ $("next").onclick = ask;
 function setDir(d){dir=d;$("d1").setAttribute("aria-pressed",d===0);$("d2").setAttribute("aria-pressed",d===1);ask()}
 $("d1").onclick=function(){setDir(0)};$("d2").onclick=function(){setDir(1)};
 // sentence builder
-var built = false, solved = false, activeSentence = null, sentenceLevel = -1, sentenceQuery = "", sentenceKey = "";
+var builderAttempt, built = false, solved = false, activeSentence = null, sentenceLevel = -1, sentenceQuery = "", sentenceKey = "";
 
 function sent() {
   sentenceLevel = completedDeclensionLevel();
@@ -2368,6 +2395,7 @@ function sent() {
     return (allLevels || sample.level <= sentenceLevel) && (!keys || sample.words.some(function(k) { return keys.has(k); }));
   });
   activeSentence = pool.length ? pickPracticeSentences(pool, 1)[0] : null;
+  builderAttempt = {type:"sentence", sentence:activeSentence};
   built = true;
   solved = false;
   $("sinput").disabled = $("scheck").disabled = $("sclear").disabled = !activeSentence;
@@ -2399,7 +2427,7 @@ $("scheck").onclick=function(){
  if(solved||!activeSentence)return;var q=activeSentence,typed=$("sinput").value.trim();
  if(!typed){$("sfb").style.color="var(--bad)";$("sfb").textContent="Írd be a latin mondatot.";return}
  if(latinAnswerMatches(typed,q)){solved=true;st.xp=(st.xp||0)+10;st.streak++;save();head();$("sfb").style.color="var(--ok)";$("sfb").textContent="Helyes! A mondat jelentése és a szóalakok helyesek. +10 pont";$("snext").style.display="block"}
- else{st.streak=0;save();head();$("sfb").style.color="var(--bad)";$("sfb").textContent=latinCorrection(typed,q)}
+ else{rememberMistake(builderAttempt,null,typed);st.streak=0;save();head();$("sfb").style.color="var(--bad)";$("sfb").textContent=latinCorrection(typed,q)}
 };
 $("snext").onclick=sent;
 
@@ -2915,6 +2943,7 @@ Object.keys(GROUPS).forEach(function(group) {
   GROUPS[group].lessons.forEach(function(lesson, index) { bindLessonBank(group, index, lesson); });
 });
 C.lessons.forEach(function(lesson, index) { bindLessonBank("core", index, lesson); });
+prepareLearning();
 
 
 var currentGroupKey=null;
@@ -2945,7 +2974,7 @@ function openLesson(i,groupItem,groupIndex){
  $("completeBack").textContent="Vissza a tanulási úthoz";
  if(currentGroupKey?!isGroupLessonUnlocked(currentGroupKey,groupIndex):!isUnlocked(i))return;lessonSession=null;$("courseMap").hidden=true;$("lessonPage").hidden=false;$("lessonIntro").hidden=false;$("lessonExercise").hidden=true;$("lessonComplete").hidden=true;
  var l=C.lessons[i]||groupItem,custom=!!(groupItem&&typeof groupItem==="object");$("grammarPage").hidden=true;$("lessonUnit").textContent=currentGroupKey?GROUPS[currentGroupKey].name:(C.units.find(function(u){return u.lessons.indexOf(i)>=0})||{name:"Tanulás"}).name;$("courseBack").textContent="← "+(currentGroupKey?GROUPS[currentGroupKey].name:"Témakörök");$("lessonTitle").textContent=(custom?(groupIndex+1)+". lecke":(i+1)+". lecke")+" – "+(custom?groupItem.title:(groupItem||l.title));$("grammarTitle").textContent=custom?groupItem.title:l.title;$("lessonGoal").textContent=custom&&groupItem.goal?groupItem.goal:l.goal;renderGrammarPage(custom?(currentGroupKey+"-"+groupIndex):( "core-"+i),custom&&groupItem.grammar?groupItem.grammar:l.grammar,custom&&groupItem.example?groupItem.example:l.example,(custom?groupItem:l).sentences);
- var list=$("lessonWords"),displayWords=custom&&groupItem.words?groupItem.words:l.words;list.innerHTML="";displayWords.forEach(function(word){var entry=WORD_BY_KEY.get(word);if(!entry)return;var row=document.createElement("div");row.className="vocab-row";var latin=document.createElement("b");latin.textContent=entry.form;var hu=document.createElement("span");hu.textContent=entry.meaning;row.appendChild(latin);row.appendChild(hu);list.appendChild(row)});lessonSession={lesson:i,groupKey:currentGroupKey,groupIndex:groupIndex,groupItem:custom?groupItem:null}
+ var list=$("lessonWords"),displayWords=custom&&groupItem.words?groupItem.words:l.words;list.innerHTML="";displayWords.forEach(function(word){var entry=WORD_BY_KEY.get(word);if(!entry)return;var row=document.createElement("div");row.className="vocab-row";var latin=document.createElement("b");latin.textContent=entry.form;var hu=document.createElement("span");hu.textContent=entry.meaning;row.appendChild(latin);row.appendChild(hu);list.appendChild(row)});lessonSession={lesson:i,groupKey:currentGroupKey,groupIndex:groupIndex,groupItem:custom?groupItem:null};openLessonGuide(lessonSession)
 }
 function backToCourse(){if(lessonSession && lessonSession.review){leaveReviewRound();return;}document.body.classList.remove("exercise-mode","keyboard-open");lessonSession=null;$("lessonPage").hidden=true;$("grammarPage").hidden=true;if(currentGroupKey){openGroup(currentGroupKey)}else{$("groupPage").hidden=true;$("courseMap").hidden=false;showDetailChrome(false);renderCourse()}}
 var NOUN_BY_LEMMA = new Map(WORD_BANK.filter(function(w) { return w.declension; }).map(function(w) {
@@ -2978,7 +3007,9 @@ function makeTasks(baseLesson, groupLesson, index) {
   var lesson = groupLesson || baseLesson;
   var id = lessonSession.groupKey ? lessonSession.groupKey + "-" + lessonSession.groupIndex : "core-" + index;
   var tasks = [];
-  var samples = pickPracticeSentences(lesson.sentences, 6);
+  var guide = lessonSession.guided ? guideByLesson.get(id) : null;
+  var pool = guide ? lesson.sentences.filter(s => !guide.pair.includes(s.latin)) : lesson.sentences;
+  var samples = pickPracticeSentences(pool, 6);
   var exampleWords = uniqueKeys(samples.flatMap(function(sample) { return sample.words; }));
   var focusWords = shuf(exampleWords.filter(function(key) { return WORD_BY_KEY.get(key).examLevel; }));
   var words = focusWords.slice(0, lesson.taskMode === "exam" ? 3 : 1);
@@ -2986,7 +3017,8 @@ function makeTasks(baseLesson, groupLesson, index) {
     tasks.push({type:"word", word:key});
   });
   var rules = shuf(lesson.rules);
-  for (var r = 0; r < 3; r++) tasks.push({type:"grammar", check:rules[r % rules.length]});
+  if (guide) tasks.unshift(observationTask(guide));
+  for (var r = 0; r < (guide ? 2 : 3); r++) tasks.push({type:"grammar", check:rules[r % rules.length]});
   var forms = shuf(INFLECTION_BANK[id]);
   if (lessonSession.groupKey==="verbSystem") forms = generatedVerbTasks();
   var allowedNouns = availableWords().filter(function(word) { return word.declension && !word.vocabularyOnly; });
@@ -2998,10 +3030,13 @@ function makeTasks(baseLesson, groupLesson, index) {
   samples.forEach(function(sample, i) {
     tasks.push({type:i % 2 === 0 ? "sentence" : "translation", sentence:sample});
   });
-  return shuf(tasks);
+  insertDuePractice(tasks, lesson, guide);
+  if (!guide) return shuf(tasks);
+  var order = ["word","grammar","inflection","translation","sentence"];
+  return tasks.sort((a,b) => (a.observation ? -1 : order.indexOf(a.type)) - (b.observation ? -1 : order.indexOf(b.type)));
 }
 
-function beginLesson(){var i=lessonSession.lesson,l=C.lessons[i],groupKey=lessonSession.groupKey,groupIndex=lessonSession.groupIndex,item=lessonSession.groupItem;lessonSession={lesson:i,groupKey:groupKey,groupIndex:groupIndex,groupItem:item,tasks:makeTasks(l,item,i),at:0,pick:[],firstTryCorrect:0};$("lessonIntro").hidden=true;$("lessonExercise").hidden=false;$("lessonComplete").hidden=true;$("exerciseTitle").textContent=$("lessonTitle").textContent;document.body.classList.add("exercise-mode");showDetailChrome(true);syncExerciseViewport();renderTask()}
+function beginLesson(){var i=lessonSession.lesson,l=C.lessons[i],groupKey=lessonSession.groupKey,groupIndex=lessonSession.groupIndex,item=lessonSession.groupItem;lessonSession={lesson:i,groupKey:groupKey,groupIndex:groupIndex,groupItem:item,guided:lessonSession.guided,tasks:makeTasks(l,item,i),at:0,pick:[],firstTryCorrect:0};$("lessonIntro").hidden=true;$("lessonExercise").hidden=false;$("lessonComplete").hidden=true;$("exerciseTitle").textContent=$("lessonTitle").textContent;document.body.classList.add("exercise-mode");showDetailChrome(true);syncExerciseViewport();renderTask()}
 function addAction(label,fn,filled){var b=document.createElement("button");b.className="btn"+(filled?" fill":"");b.textContent=label;b.onclick=fn;$("taskActions").appendChild(b)}
 function renderWrittenSentence(task, input) {
   var toHungarian = task.type === "translation";
@@ -3024,9 +3059,9 @@ function renderWrittenSentence(task, input) {
   setTimeout(function() { if (!input.hidden && !input.disabled) input.focus(); }, 100);
 }
 function renderTask(){
- resetKeyboardLayout();var s=lessonSession,t=s.tasks[s.at],box=$("taskOptions"),input=$("taskInput"),actions=$("taskActions");box.innerHTML="";input.hidden=true;input.value="";input.disabled=false;actions.innerHTML="";$("taskDictionary").hidden=true;$("taskDictionary").textContent="";$("taskFeedback").textContent="";
+ resetKeyboardLayout();var s=lessonSession,t=s.tasks[s.at],box=$("taskOptions"),input=$("taskInput"),actions=$("taskActions");box.innerHTML="";input.hidden=true;input.value="";input.disabled=false;actions.innerHTML="";$("taskRubric").innerHTML="";$("taskRubric").hidden=true;$("taskDictionary").hidden=true;$("taskDictionary").textContent="";$("taskFeedback").textContent="";
  $("taskFeedback").style.color="";input.lang="la";
- $("lessonStep").textContent="Feladat "+(s.at+1)+" / "+s.tasks.length;$("lessonBar").style.width=(100*s.at/s.tasks.length)+"%";
+ $("lessonStep").textContent="Feladat "+(s.at+1)+" / "+s.tasks.length+(t.reviewId?" · korábbi hiba ismétlése":"");$("lessonBar").style.width=(100*s.at/s.tasks.length)+"%";
  if(t.type==="word"){
   var entry = WORD_BY_KEY.get(t.word);
   $("taskPrompt").textContent = "Mit jelent magyarul?";
@@ -3040,6 +3075,8 @@ function renderTask(){
   });
  }else if(t.type==="grammar"){
   $("taskPrompt").textContent=t.check[0];$("taskDetail").textContent="";var correct=t.check[t.check[5]+1],options=t.check.slice(1,5).map(function(choice){return {text:choice,correct:choice===correct}});shuf(options).forEach(function(option){var b=document.createElement("button");b.className="opt";b.textContent=option.text;b.onclick=function(){chooseTask(b,option.correct,"Helyes.",correct)};box.appendChild(b)})
+ }else if(t.type==="phrase"){
+  renderPhraseTask(t);
  }else if(t.type==="inflection"){
   $("taskPrompt").textContent="Írd be a kért alakot!";$("taskDetail").textContent=t.data[0];input.hidden=false;input.value="";input.placeholder="Írd be a latin alakot";input.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();checkInflection()}};input.onfocus=function(){setTimeout(keepTaskInputVisible,120)};
   $("taskFeedback").textContent="Figyeld meg a szótári alakot, az esetet vagy az ige személyét és számát.";addAction("Ellenőrzés",checkInflection,true);addAction("Törlés",function(){input.value="";input.focus()},false);setTimeout(function(){input.focus();setTimeout(keepTaskInputVisible,180)},100)
@@ -3049,7 +3086,7 @@ function renderTask(){
 }
 function chooseTask(button,ok,success,answer){
  if(button.disabled)return;
- if(!ok){button.disabled=true;button.classList.add("bad");lessonSession.tasks[lessonSession.at].hadError=true;$("taskFeedback").textContent="Nem egészen. Helyes megoldás: "+answer+". Próbáld újra a többi lehetőség közül.";$("taskFeedback").style.color="var(--bad)";st.streak=0;save();head();return}
+ if(!ok){rememberMistake(lessonSession.tasks[lessonSession.at],lessonSession);button.disabled=true;button.classList.add("bad");lessonSession.tasks[lessonSession.at].hadError=true;$("taskFeedback").textContent="Nem egészen. Helyes megoldás: "+answer+". Próbáld újra a többi lehetőség közül.";$("taskFeedback").style.color="var(--bad)";st.streak=0;save();head();return}
  if(!lessonSession.tasks[lessonSession.at].hadError)lessonSession.firstTryCorrect++;Array.prototype.forEach.call($("taskOptions").children,function(b){b.disabled=true});button.classList.add("ok");$("taskFeedback").textContent=success;$("taskFeedback").style.color="var(--ok)";st.xp=(st.xp||0)+3;st.streak=(st.streak||0)+1;save();head();addAction("Folytatás",nextTask,true)
 }
 function syncExerciseViewport(){var vv=window.visualViewport;if(vv){document.documentElement.style.setProperty("--vv-top",vv.offsetTop+"px");document.documentElement.style.setProperty("--vv-height",vv.height+"px")}}
@@ -3070,7 +3107,8 @@ function checkTranslation() {
   }
   input.disabled = true;
   resetKeyboardLayout();
-  if (normalizedHungarian(input.value) === normalizedHungarian(task.sentence.translation)) {
+  showTranslationChecks(task.sentence);
+  if (acceptedTranslation(input.value,task.sentence)) {
     gradeTranslation(task, true);
     return;
   }
@@ -3087,6 +3125,7 @@ function gradeTranslation(task, correct) {
     st.xp = (st.xp || 0) + 5;
     st.streak = (st.streak || 0) + 1;
   } else {
+    rememberMistake(task,lessonSession);
     st.streak = 0;
   }
   $("taskFeedback").textContent = (correct ? "Helyes fordítás. " : "Javítva. ") + "Mintafordítás: " + task.sentence.translation;
@@ -3096,23 +3135,25 @@ function gradeTranslation(task, correct) {
   save();
   head();
 }
-function checkInflection(){var t=lessonSession.tasks[lessonSession.at],typed=$("taskInput").value.trim();if(!typed){$("taskFeedback").textContent="Írd be a kért alakot.";$("taskFeedback").style.color="var(--bad)";return}var correct=t.data[1].split("|").some(function(a){return normalizedForm(a)===normalizedForm(typed)});if(correct){if(!t.hadError)lessonSession.firstTryCorrect++;$("taskInput").disabled=true;$("taskFeedback").textContent="Helyes! "+t.data[2];$("taskFeedback").style.color="var(--ok)";st.xp=(st.xp||0)+5;st.streak=(st.streak||0)+1;save();head();$("taskActions").innerHTML="";addAction("Folytatás",nextTask,true)}else{t.hadError=true;$("taskFeedback").textContent="Még nem jó. Helyes alak: "+t.data[1].split("|")[0]+". "+t.data[2];$("taskFeedback").style.color="var(--bad)";st.streak=0;save();head()}}
+function checkInflection(){var t=lessonSession.tasks[lessonSession.at],typed=$("taskInput").value.trim();if($("taskInput").disabled)return;if(!typed){$("taskFeedback").textContent="Írd be a kért alakot.";$("taskFeedback").style.color="var(--bad)";return}var correct=t.data[1].split("|").some(function(a){return normalizedForm(a)===normalizedForm(typed)});if(correct){reviewSuccess(t);if(!t.hadError)lessonSession.firstTryCorrect++;$("taskInput").disabled=true;$("taskFeedback").textContent="Helyes! "+t.data[2];$("taskFeedback").style.color="var(--ok)";st.xp=(st.xp||0)+5;st.streak=(st.streak||0)+1;save();head();$("taskActions").innerHTML="";addAction("Folytatás",nextTask,true)}else{t.hadError=true;rememberMistake(t,lessonSession);$("taskFeedback").textContent="Még nem jó. Helyes alak: "+t.data[1].split("|")[0]+". "+t.data[2];$("taskFeedback").style.color="var(--bad)";st.streak=0;save();head()}}
 function checkSentence(){
  var s=lessonSession,t=s.tasks[s.at],q=t.sentence,typed=$("taskInput").value.trim();
  if($("taskInput").disabled)return;
  if(!typed){$("taskFeedback").textContent="Írd be a latin mondatot.";$("taskFeedback").style.color="var(--bad)";return}
- if(latinAnswerMatches(typed,q)){if(!t.hadError)lessonSession.firstTryCorrect++;$("taskInput").disabled=true;$("taskFeedback").textContent="Helyes! "+q.translation;$("taskFeedback").style.color="var(--ok)";st.xp=(st.xp||0)+5;st.streak=(st.streak||0)+1;save();head();$("taskActions").innerHTML="";addAction("Folytatás",nextTask,true)}
- else{t.hadError=true;$("taskFeedback").textContent=latinCorrection(typed,q);$("taskFeedback").style.color="var(--bad)"}
+ if(latinAnswerMatches(typed,q)){reviewSuccess(t);if(!t.hadError)lessonSession.firstTryCorrect++;$("taskInput").disabled=true;$("taskFeedback").textContent="Helyes! "+q.translation;$("taskFeedback").style.color="var(--ok)";st.xp=(st.xp||0)+5;st.streak=(st.streak||0)+1;save();head();$("taskActions").innerHTML="";addAction("Folytatás",nextTask,true)}
+ else{t.hadError=true;rememberMistake(t,s,typed);$("taskFeedback").textContent=latinCorrection(typed,q);$("taskFeedback").style.color="var(--bad)"}
 }
 function nextTask(){lessonSession.at++;lessonSession.pick=[];if(lessonSession.at>=lessonSession.tasks.length)finishLesson();else renderTask()}
 function finishLesson(){
  if(lessonSession.review){finishReviewRound();return;}
+ learningState().completed[sessionLessonId(lessonSession)]=true;
  resetKeyboardLayout();var i=lessonSession.lesson,gk=lessonSession.groupKey,gi=lessonSession.groupIndex,wasDone=!!st.lessonsDone[i];if(gk!=="exam" && !(lessonSession.groupItem && lessonSession.groupItem.taskMode==="applied") && lessonSession.firstTryCorrect===lessonSession.tasks.length)st.lessonsDone[i]=true;var newly;if(gk){if(!st.groupDone)st.groupDone={};var groupId=gk+"-"+gi;newly=!st.groupDone[groupId];st.groupDone[groupId]=true}else newly=!wasDone;if(newly)st.xp=(st.xp||0)+10;save();head();$("lessonExercise").hidden=true;$("lessonComplete").hidden=false;
  var lessonLabel=gk?(gi+1)+". leckét a(z) "+GROUPS[gk].name+" témakörben":(i+1)+". leckét",total=lessonSession.tasks.length,percent=Math.round(100*lessonSession.firstTryCorrect/total);if(gk){if(!st.groupScores)st.groupScores={};var scoreKey=gk+"-"+gi;st.groupScores[scoreKey]=Math.max(Number(st.groupScores[scoreKey])||0,percent);save()}var completion=percent===100?"Teljesítetted a(z) "+lessonLabel+" 100%-ra.":"Teljesítetted a(z) "+lessonLabel+" feladatait, de az új lecke csak 100%-os eredménnyel nyílik meg. Próbáld újra a szabályokat.";$("completeText").textContent=completion+"\nElső próbálkozásra helyes: "+lessonSession.firstTryCorrect+" / "+total+" feladat ("+percent+"%)."
 }
 $("courseBack").onclick=backToCourse;$("completeBack").onclick=backToCourse;$("lessonStart").onclick=beginLesson;$("exerciseBack").onclick=function(){if(lessonSession && lessonSession.review){leaveReviewRound();return;}var input=$("taskInput");if(input)input.blur();document.body.classList.remove("exercise-mode","keyboard-open");$("lessonExercise").hidden=true;$("lessonComplete").hidden=true;$("lessonIntro").hidden=false;showDetailChrome(true)};$("grammarOpen").onclick=function(){$("lessonIntro").hidden=true;$("grammarPage").hidden=false};$("grammarBack").onclick=function(){$("grammarPage").hidden=true;$("lessonIntro").hidden=false};
 
 installPracticeViews();
+installLearningViews();
 head();tbl("puella");renderCourse();
 </script>
 </body>
