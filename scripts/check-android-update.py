@@ -21,8 +21,8 @@ def start(package):
     adb("shell", "am", "start", "-W", "-n", package + "/hu.cattus.hungaricus.MainActivity")
 
 
-def control(label="", role="", tap=False, contains=False):
-    deadline = time.monotonic() + 40
+def control(label="", role="", tap=False, contains=False, timeout=40):
+    deadline = time.monotonic() + timeout
     labels = []
     while time.monotonic() < deadline:
         output = adb("shell", "uiautomator", "dump", "/data/local/tmp/felis-screen.xml")
@@ -38,7 +38,7 @@ def control(label="", role="", tap=False, contains=False):
                 continue
             if label and not any(label == v.strip() or ((contains or label.startswith("◆")) and label in v) for v in values):
                 continue
-            x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds", "")))
+            x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", node.get("bounds", "")))
             if x2<=x1 or y2<=y1:
                 continue
             if tap:
@@ -46,6 +46,19 @@ def control(label="", role="", tap=False, contains=False):
             return
         time.sleep(1)
     raise RuntimeError(f"Missing visible control {label or role!r}; screen: {[v for v in labels if v][:38]}")
+
+
+def navigate(label, destination="", *, role="", contains=False):
+    # The WebView can expose its first frame before the native loading overlay closes.
+    # Confirm the destination before sending any input intended for the new screen.
+    for attempt in range(3):
+        control(label, tap=True, contains=contains)
+        try:
+            control(destination, role=role, timeout=8)
+            return
+        except RuntimeError:
+            if attempt == 2:
+                raise
 
 
 def transfer(*args):
@@ -60,30 +73,27 @@ adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
 adb("shell", "wm", "dismiss-keyguard")
 adb("shell", "settings", "put", "system", "show_ime_with_hard_keyboard", "0")
 start(OLD)
-control("Ismétlés", tap=True)
-control("Fordítás indítása", tap=True)
+navigate("Ismétlés", "Fordítás indítása")
+navigate("Fordítás indítása", role="android.widget.EditText")
 control(role="android.widget.EditText", tap=True)
 adb("shell", "input", "text", "sajat")
 adb("shell", "input", "keyevent", "66")
-control("Azonos a jelentés", tap=True)
-control("Folytatás")
+navigate("Azonos a jelentés", "Folytatás")
 time.sleep(2)  # WebView commits local storage asynchronously.
 start(OLD)
 control("◆ 5")
 transfer()
 start(NEW)
 control("◆ 5")
-control("Ismétlés", tap=True)
-control("Korábbi hibáim gyakorlása")
+navigate("Ismétlés", "Korábbi hibáim gyakorlása")
 adb("install", "-r", "Felis_Magyar.apk")
 start(NEW)
 control("◆ 5")
-control("Profil", tap=True)
-control("Latin–magyar szótár", tap=True)
+navigate("Profil", "Latin–magyar szótár")
+navigate("Latin–magyar szótár", role="android.widget.EditText")
 control(role="android.widget.EditText", tap=True)
 adb("shell", "input", "text", "poeta")
-control("poeta, poetae m. (hímnemű)", contains=True, tap=True)
-control("Fordítsd latinra")
+navigate("poeta, poetae m. (hímnemű)", "Fordítsd latinra", contains=True)
 control("poeta, poetae m. (hímnemű)", contains=True)
 start(OLD)
 control("◆ 5")
