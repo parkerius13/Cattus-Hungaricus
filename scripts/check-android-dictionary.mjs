@@ -7,13 +7,15 @@ function checkPoetExercise() {
   search.value = "poeta";
   search.dispatchEvent(new Event("input", { bubbles: true }));
 
-  const label = "poeta, poetae m. (hímnemű)";
+  const label = "poeta, poetae m.";
   const entry = [...document.querySelectorAll("#dictList .dictionary-lemma")].find(b => b.textContent === label);
   if (!entry?.getClientRects().length) throw new Error("The dictionary did not show the gender of poeta");
   entry.click();
   const hints = document.getElementById("sentenceDictionary");
-  if (!hints?.getClientRects().length || !hints.innerText.includes(label) || document.getElementById("sinput").value) {
-    throw new Error("Missing noun gender before entering the Latin answer");
+  const entries = [...hints.querySelectorAll(".dictionary-hints > span")].map(span => span.textContent.trim());
+  if (!hints.getClientRects().length || !entries.includes(label) || /nemű|mindhárom nemben/.test(hints.innerText) ||
+      document.getElementById("sinput").value) {
+    throw new Error("Incorrect compact noun gender before entering the Latin answer");
   }
   return hints.innerText;
 }

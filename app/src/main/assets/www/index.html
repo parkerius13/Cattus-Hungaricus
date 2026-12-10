@@ -1429,7 +1429,7 @@ function inflectionPrompt(prompt) {
   if (word && (citation === word.form || (word.part === "noun" && /\b[mfn]\./.test(citation)))) {
     return dictionaryLabel(word.key) + prompt.slice(separator);
   }
-  return expandGenderMarks(citation) + prompt.slice(separator);
+  return prompt;
 }
 
 var DECLENSION_GROUP_LEVEL = {firstDeclension:1, secondDeclension:2, thirdDeclension:3, fourthDeclension:4, fifthDeclension:5};
@@ -2285,7 +2285,9 @@ function dictionaryText(value) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 var dictionaryIndex = WORD_BANK.map(function(word) {
-  return {word: word, text: dictionaryText(word.form + " " + word.meaning), labelText: dictionaryText(dictionaryLabel(word.key))};
+  const compact = dictionaryLabel(word.key), expanded = formatDictionaryEntry(word, true);
+  return {word: word, text: dictionaryText(word.form + " " + word.meaning),
+    labelText: dictionaryText(compact === expanded ? compact : compact + "\n" + expanded)};
 }).sort(function(a, b) { return a.text.localeCompare(b.text); });
 function matchesDictionaryText(entry, query) {
   return entry.text.includes(query) || entry.labelText.includes(query);
@@ -3137,7 +3139,7 @@ function renderTask(){
     box.appendChild(button);
   });
  }else if(t.type==="grammar"){
-  $("taskPrompt").textContent=t.check[0].replace(/,\s*-?[\p{L}]+\s+(?:m\.\/f\.|[mfn]\.)/gu,expandGenderMarks);$("taskDetail").textContent="";var correct=t.check[t.check[5]+1],options=t.check.slice(1,5).map(function(choice){return {text:choice,correct:choice===correct}});shuf(options).forEach(function(option){var b=document.createElement("button");b.className="opt";b.textContent=option.text;b.onclick=function(){chooseTask(b,option.correct,"Helyes.",correct)};box.appendChild(b)})
+  $("taskPrompt").textContent=t.check[0];$("taskDetail").textContent="";var correct=t.check[t.check[5]+1],options=t.check.slice(1,5).map(function(choice){return {text:choice,correct:choice===correct}});shuf(options).forEach(function(option){var b=document.createElement("button");b.className="opt";b.textContent=option.text;b.onclick=function(){chooseTask(b,option.correct,"Helyes.",correct)};box.appendChild(b)})
  }else if(t.type==="phrase"){
   renderPhraseTask(t);
  }else if(t.type==="inflection"){

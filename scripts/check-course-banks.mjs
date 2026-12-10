@@ -6,26 +6,19 @@ import { pathToFileURL } from "node:url";
 
 function checkDictionaryGenders(check) {
   const examples = {
-    poeta:"poeta, poetae m. (hímnemű)", puella:"puella, puellae f. (nőnemű)",
-    mare:"mare, maris n. (semlegesnemű)", civis:"civis, civis m./f. (hímnemű vagy nőnemű)",
-    lupus:"lupus, lupi m. (hímnemű) / lupa, lupae f. (nőnemű)",
-    beatus:"beatus (hímnemű), beata (nőnemű), beatum (semlegesnemű)",
-    bonus:"bonus (hímnemű), bona (nőnemű), bonum (semlegesnemű)",
-    acer:"acer (hímnemű), acris (nőnemű), acre (semlegesnemű)",
-    fidelis:"fidelis (hím- és nőnemű), fidele (semlegesnemű)",
-    felix:"felix (mindhárom nemben), gen. felicis",
-    qui:"qui (hímnemű), quae (nőnemű), quod (semlegesnemű)",
-    tres:"tres (hím- és nőnemű), tria (semlegesnemű) (gen. trium)"
+    poeta:"poeta, poetae m.", puella:"puella, puellae f.", mare:"mare, maris n.",
+    civis:"civis, civis m./f.", lupus:"lupus, lupi m. / lupa, lupae f.",
+    induciae:"induciae, induciārum f. pl.",
+    beatus:"beatus, beata, beatum", bonus:"bonus, bona, bonum", acer:"acer, acris, acre",
+    fidelis:"fidelis, fidele", felix:"felix, gen. felicis",
+    qui:"qui, quae, quod", tres:"tres, tria (gen. trium)"
   };
   for (const [key,label] of Object.entries(examples)) check(dictionaryLabel(key) === label, "Wrong gender label: " + key);
   for (const w of WORD_BANK) {
     const label = dictionaryLabel(w.key);
+    check(!/hímnemű|nőnemű|semlegesnemű|mindhárom nemben/.test(label), "Spelled-out gender in displayed entry: " + w.key);
     if (w.part === "noun") {
-      for (const [mark, name] of [["m.", "hímnemű"], ["f.", "nőnemű"], ["n.", "semlegesnemű"]]) {
-        if (w.form.includes(mark)) check(label.includes(name), "Noun missing gender: " + w.key);
-      }
-    } else if (w.part === "adjective") {
-      check(/nemű|nemben/.test(label), "Adjective missing gender: " + w.key);
+      check(label === w.form && /\b[mfn]\./.test(label), "Incorrect noun abbreviation: " + w.key);
     } else if (w.part === "verb") {
       check(label === w.form, "Gender added to a verb: " + w.key);
     }
@@ -36,15 +29,16 @@ function checkDictionaryGenders(check) {
   const sample = learningSentences.get("Poetae beati sunt.");
   launchPracticeRound([{type:"sentence", sentence:sample}], "Mondatalkotás", {});
   const hints = $("taskDictionary");
-  check(!hints.hidden && !$("taskInput").value && hints.textContent.includes(examples.poeta) &&
-    hints.textContent.includes(examples.beatus) && hints.textContent.includes(dictionaryForm("sum")), "Missing gender before typing the poets sentence");
+  const entries = [...hints.querySelectorAll(".dictionary-hints > span")].map(el => el.textContent.trim());
+  check(!hints.hidden && !$("taskInput").value &&
+    JSON.stringify(entries) === JSON.stringify([examples.poeta, examples.beatus, dictionaryForm("sum")]), "Incorrect dictionary hints before typing the poets sentence");
   $("taskInput").value = "poetae beata sunt"; $("taskActions").firstElementChild.click();
   check(!$("taskInput").disabled && $("taskFeedback").textContent.includes(sample.latin), "Adjective agreement error was accepted");
   $("taskInput").value = "poetae beati sunt"; $("taskActions").firstElementChild.click();
   check($("taskInput").disabled, "Correct adjective agreement rejected");
   $("exerciseBack").click();
 
-  showPanel("szotar"); $("dictLevel").value = ""; $("dictSearch").value = "poeta";
+  showPanel("szotar"); $("dictLevel").value = ""; $("dictSearch").value = "poeta, poetae m. (hímnemű)";
   $("dictSearch").dispatchEvent(new Event("input"));
   const poet = [...$("dictList").querySelectorAll(".dictionary-lemma")].find(b => b.textContent === examples.poeta);
   check(poet, "Dictionary entry did not identify poeta as masculine");
@@ -358,7 +352,7 @@ function checkPackagedCourse() {
     $("exerciseBack").click();check(!$("szotar").hidden, "Dictionary review exit failed");
     const seaRow=[...$("dictList").querySelectorAll(".vocab-row")].find(row=>row.querySelector("button").textContent.startsWith("mare,"));
     seaRow.querySelectorAll("button")[2].click();check(!$("ragozas").hidden && $("nounParadigm").textContent.includes("maria"),"Dictionary paradigm failed");
-    $("nounDrill").click();check(!$("nounDrillBox").hidden && $("nounDrillPrompt").textContent.includes("semlegesnemű"),"Noun form drill lost the gender of mare");
+    $("nounDrill").click();check(!$("nounDrillBox").hidden && $("nounDrillPrompt").textContent.startsWith("mare, maris n. — "),"Noun form drill lost the gender of mare");
     $("verbModel").value="audeo";$("verbModel").dispatchEvent(new Event("change"));
     $("verbTense").value="perf";$("verbTense").dispatchEvent(new Event("change"));
     check($("verbParadigm").textContent.includes("ausus est"),"Verb paradigm selector failed");

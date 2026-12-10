@@ -38,17 +38,17 @@ function expandGenderMarks(citation) {
   });
 }
 
-// The raw citation is also used to generate inflections. Add teaching labels only for display.
-function formatDictionaryEntry(word) {
+// The display keeps the bank's noun abbreviations. Older, spelled-out labels are also indexed for search.
+function formatDictionaryEntry(word, withGenderNames = false) {
   const {key, part, form} = word;
-  if (part === "noun") return expandGenderMarks(form);
+  if (part === "noun") return withGenderNames ? expandGenderMarks(form) : form;
   if (!["adjective", "pronoun", "numeral"].includes(part)) return form;
 
   const note = form.match(/\s+\([^()]*\)$/)?.[0] || "";
   const forms = (note ? form.slice(0, -note.length) : form).split(/,\s*/);
   const [first, second] = forms;
   const common = "hím- és nőnemű";
-  const tagged = (value, gender) => value + " (" + gender + ")";
+  const tagged = (value, gender) => withGenderNames ? value + " (" + gender + ")" : value;
 
   if (forms.length === 3) {
     const genders = [key === "aliquis" ? common : dictionaryGenders.m, dictionaryGenders.f, dictionaryGenders.n];
@@ -67,7 +67,7 @@ function formatDictionaryEntry(word) {
     }
   }
   if (key === "necesse" || key === "nihil") return tagged(first, dictionaryGenders.n) + note;
-  return expandGenderMarks(form);
+  return withGenderNames ? expandGenderMarks(form) : form;
 }
 
 function nounForm(w, c, plural) {
