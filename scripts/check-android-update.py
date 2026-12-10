@@ -61,6 +61,22 @@ def navigate(label, destination="", *, role="", contains=False):
                 raise
 
 
+def enter_search(query):
+    edit = "android.widget.EditText"
+    for attempt in range(3):
+        control(role=edit, tap=True)
+        adb("shell", "input", "keycombination", "KEYCODE_CTRL_LEFT", "KEYCODE_A")
+        adb("shell", "input", "keyevent", "KEYCODE_DEL")
+        try:
+            for i, letter in enumerate(query, 1):
+                adb("shell", "input", "keyevent", "KEYCODE_" + letter.upper())
+                control(query[:i], role=edit, timeout=5)
+            return
+        except RuntimeError:
+            if attempt == 2:
+                raise
+
+
 def transfer(*args):
     print(adb("shell", "-T", "sh", "-s", "--", *args, input=TRANSFER), flush=True)
 
@@ -91,8 +107,7 @@ start(NEW)
 control("◆ 5")
 navigate("Profil", "Latin–magyar szótár")
 navigate("Latin–magyar szótár", role="android.widget.EditText")
-control(role="android.widget.EditText", tap=True)
-adb("shell", "input", "text", "poeta")
+enter_search("poet")
 navigate("poeta, poetae m. (hímnemű)", "Fordítsd latinra", contains=True)
 control("poeta, poetae m. (hímnemű)", contains=True)
 start(OLD)
