@@ -34,7 +34,7 @@ jobs:
           if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ] || [ ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]; then
             sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
           fi
-      - run: gradle --no-daemon :app:signingReport :app:assembleDebug
+      - run: gradle --no-daemon :app:assembleDebug
       - run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
             --ks "$HOME/.android/debug.keystore" --ks-key-alias androiddebugkey \
@@ -47,31 +47,13 @@ jobs:
         run: |
           unzip -q Felis_Magyar.apk 'assets/www/*' -d "$RUNNER_TEMP/felis-packaged"
           node scripts/check-course-banks.mjs "$RUNNER_TEMP/felis-packaged/assets/www/index.html"
-      - name: Verify the version and compatibility with Felis 1.55
+      - name: Verify the app identity and retained signing certificate
         run: |
           tools_dir="$ANDROID_HOME/build-tools/35.0.0"
           "$tools_dir/aapt" dump badging Felis_Magyar.apk > badging.txt
-          sed -n '/^package:/p' badging.txt
-          grep -q "versionCode='57'" badging.txt
-          grep -q "versionName='1.56.0'" badging.txt
-          "$tools_dir/apksigner" verify --print-certs downloads/Felis_Magyar_v1.55.apk > old-cert.txt
-          "$tools_dir/apksigner" verify --print-certs Felis_Magyar.apk > new-cert.txt
-          for cert_file in old-cert.txt new-cert.txt; do
-            grep 'certificate SHA-256 digest:' "$cert_file"
-          done
-          signer_digest() {
-            awk '/certificate SHA-256 digest:/ {print $NF; exit}' "$1"
-          }
-          if ! cmp -s old-cert.txt new-cert.txt; then
-            for previous in downloads/Felis_Magyar_v1.5{3,4}.apk; do
-              if [ -f "$previous" ]; then
-                echo "$previous"
-                "$tools_dir/apksigner" verify --print-certs "$previous" | sed -n '/certificate DN:/p; /certificate SHA-256 digest:/p'
-              fi
-            done
-          fi
-          test -n "$(signer_digest old-cert.txt)"
-          test "$(signer_digest old-cert.txt)" = "$(signer_digest new-cert.txt)"
+          grep -F "package: name='hu.patrik.felis.tanulout.stabil' versionCode='57' versionName='1.56.0'" badging.txt
+          "$tools_dir/apksigner" verify --print-certs Felis_Magyar.apk > signing.txt
+          grep -F 'certificate SHA-256 digest: 3a11e9f4f9e6bc7470679871f3841e5658111c32f364a6aa851abcb95e09083d' signing.txt
       - name: Publish APK to repository downloads
         run: |
           mkdir -p downloads
@@ -87,3 +69,30 @@ jobs:
         with:
           name: Felis_Magyar_APK
           path: Felis_Magyar.apk
+  android-update:
+    name: Open both apps and transfer progress on Android
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Felis_Magyar_APK
+      - name: Start an Android emulator and verify the update path
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          sdkmanager 'emulator' 'platform-tools' 'system-images;android-35;google_apis;x86_64'
+          echo no | avdmanager create avd --name felis-check --package 'system-images;android-35;google_apis;x86_64' --force
+          emulator -avd felis-check -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/felis-emulator.log" 2>&1 &
+          emulator_pid=$!
+          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+          timeout 240 adb wait-for-device
+          for i in {1..120}; do
+            if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi
+            sleep 2
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          python3 scripts/check-android-update.py
