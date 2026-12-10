@@ -21,7 +21,7 @@ def start(package):
     adb("shell", "am", "start", "-W", "-n", package + "/hu.cattus.hungaricus.MainActivity")
 
 
-def control(label="", role="", tap=False):
+def control(label="", role="", tap=False, contains=False):
     deadline = time.monotonic() + 40
     labels = []
     while time.monotonic() < deadline:
@@ -36,7 +36,7 @@ def control(label="", role="", tap=False):
             values = [node.get("text", ""), node.get("content-desc", "")]
             if role and node.get("class") != role:
                 continue
-            if label and not any(label==v or (label.startswith("◆") and label in v) for v in values):
+            if label and not any(label == v.strip() or ((contains or label.startswith("◆")) and label in v) for v in values):
                 continue
             x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds", "")))
             if x2<=x1 or y2<=y1:
@@ -55,7 +55,7 @@ def transfer(*args):
 if adb("shell", "getprop", "ro.kernel.qemu") != "1":
     sys.exit("This integration check needs a disposable emulator.")
 adb("install", "downloads/Felis_Magyar_v1.55.apk")
-adb("install", "Felis_Magyar.apk")
+adb("install", "downloads/Felis_Magyar_v1.56.apk")
 adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
 adb("shell", "wm", "dismiss-keyguard")
 adb("shell", "settings", "put", "system", "show_ime_with_hard_keyboard", "0")
@@ -78,6 +78,13 @@ control("Korábbi hibáim gyakorlása")
 adb("install", "-r", "Felis_Magyar.apk")
 start(NEW)
 control("◆ 5")
+control("Profil", tap=True)
+control("Latin–magyar szótár", tap=True)
+control(role="android.widget.EditText", tap=True)
+adb("shell", "input", "text", "poeta")
+control("poeta, poetae m. (hímnemű)", contains=True, tap=True)
+control("Fordítsd latinra")
+control("poeta, poetae m. (hímnemű)", contains=True)
 start(OLD)
 control("◆ 5")
 transfer("--vissza")
@@ -95,4 +102,4 @@ control("◆ 5")
 transfer("--vissza")
 start(NEW)
 control("◆ 0")
-print("Co-installation, saved score, in-place reinstall, protected replacement and rollback passed.")
+print("Co-installation, saved score after the 1.56 upgrade, protected replacement and rollback passed.")

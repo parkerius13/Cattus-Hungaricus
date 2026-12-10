@@ -3,7 +3,7 @@ android {
  namespace 'hu.cattus.hungaricus'
  buildFeatures { buildConfig = true }
  compileSdk 35
- defaultConfig { applicationId 'hu.patrik.felis.tanulout.stabil'; minSdk 26; targetSdk 35; versionCode 57; versionName '1.56.0' }
+ defaultConfig { applicationId 'hu.patrik.felis.tanulout.stabil'; minSdk 26; targetSdk 35; versionCode 58; versionName '1.57.0' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies { implementation 'androidx.webkit:webkit:1.13.0' }

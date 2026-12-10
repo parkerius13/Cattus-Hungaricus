@@ -184,7 +184,7 @@ function renderNounTable() {
   $("nounDrillBox").hidden=true;
   tableRows($("nounParadigm"),["Eset","Egyes szám","Többes szám"],caseKeys.map((c,i)=>
     [caseLabels[i]].concat([false,true].map(n=>(nounForm(w,c,n)||"—").replace(/\|/g," / ")))));
-  $("nounEntry").textContent=w.form+" · "+w.meaning;
+  $("nounEntry").textContent=dictionaryLabel(w.key)+" · "+w.meaning;
 }
 function renderReading() {
   const r=FELIS_READINGS[Number($("readingPick").value)||0];
@@ -246,7 +246,7 @@ function finishReviewRound() {
   $("completeBack").textContent=lessonSession.focus?"Vissza a szótárhoz":"Vissza az ismétléshez";
 }
 function installPracticeViews() {
-  selectOptions($("nounModel"),WORD_BANK.filter(w=>w.part==="noun").sort((a,b)=>a.form.localeCompare(b.form)).map(w=>[w.key,w.form]));
+  selectOptions($("nounModel"),WORD_BANK.filter(w=>w.part==="noun").sort((a,b)=>a.form.localeCompare(b.form)).map(w=>[w.key,dictionaryLabel(w.key)]));
   $("nounModel").value="mare";
   $("nounModel").onchange=renderNounTable;
   $("nounDrill").onclick=pickNounDrill;
@@ -321,7 +321,7 @@ function pickNounDrill() {
   const item=shuf(forms).find(f=>!old.endsWith(f[0]))||forms[0];
   if(!item)return;
   $("nounDrillBox").hidden=false;
-  $("nounDrillPrompt").textContent=w.form+" — "+item[0];
+  $("nounDrillPrompt").textContent=dictionaryLabel(w.key)+" — "+item[0];
   const input=$("nounDrillInput");
   input.value="";input.disabled=false;$("nounDrillFeedback").textContent="";input.focus();
   const task={type:"inflection",data:[w.form+" — "+item[0],item[1],""]};

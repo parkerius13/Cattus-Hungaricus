@@ -112,6 +112,8 @@ section#tanulas{padding-top:8px}
 #abstractText mark{color:inherit;background:transparent;text-decoration:underline;text-decoration-thickness:2px}
 #inferenceBox,#abstractResult{margin-block:1em}
 #taskDetail{white-space:pre-line}
+.dictionary-hints{display:flex;flex-wrap:wrap;gap:.15em 1em;margin-top:.15em}
+.dictionary-hints>span{max-width:100%;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1392,10 +1394,42 @@ var WORD_BANK = [
 prepareNouns(WORD_BANK);
 
 var WORD_BY_KEY = new Map(WORD_BANK.map(function(word) { return [word.key, word]; }));
+const dictionaryLabels = new Map(WORD_BANK.map(word => [word.key, formatDictionaryEntry(word)]));
 
 function dictionaryForm(key) {
   var word = WORD_BY_KEY.get(key);
   return word ? word.form : key;
+}
+function dictionaryLabel(key) {
+  return dictionaryLabels.get(key) || key;
+}
+
+function renderDictionaryHints(element, keys) {
+  element.textContent = "Szótári alakok: ";
+  const list = document.createElement("span");
+  list.className = "dictionary-hints";
+  for (const key of keys) {
+    const item = document.createElement("span");
+    item.textContent = dictionaryLabel(key) + " ";
+    list.appendChild(item);
+  }
+  element.appendChild(list);
+}
+
+function inflectionPrompt(prompt) {
+  const separator = prompt.indexOf(" — ");
+  if (separator < 0) return prompt;
+  const citation = prompt.slice(0, separator);
+  // Some older exercises cite a noun with an abbreviated genitive.
+  const lemma = normalizedForm(citation.split(/[,(]/, 1)[0]);
+  const word = WORD_BY_KEY.get(lemma) || NOUN_BY_LEMMA.get(lemma);
+  if (/^[^,]+ndus, -a, -um$/.test(citation)) {
+    return formatDictionaryEntry({part:"adjective", form:citation}) + prompt.slice(separator);
+  }
+  if (word && (citation === word.form || (word.part === "noun" && /\b[mfn]\./.test(citation)))) {
+    return dictionaryLabel(word.key) + prompt.slice(separator);
+  }
+  return expandGenderMarks(citation) + prompt.slice(separator);
 }
 
 var DECLENSION_GROUP_LEVEL = {firstDeclension:1, secondDeclension:2, thirdDeclension:3, fourthDeclension:4, fifthDeclension:5};
@@ -2251,8 +2285,11 @@ function dictionaryText(value) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 var dictionaryIndex = WORD_BANK.map(function(word) {
-  return {word: word, text: dictionaryText(word.form + " " + word.meaning)};
+  return {word: word, text: dictionaryText(word.form + " " + word.meaning), labelText: dictionaryText(dictionaryLabel(word.key))};
 }).sort(function(a, b) { return a.text.localeCompare(b.text); });
+function matchesDictionaryText(entry, query) {
+  return entry.text.includes(query) || entry.labelText.includes(query);
+}
 var dictionaryMatches = [], dictionaryPosition = 0;
 function appendDictionaryEntries() {
   var portion = dictionaryMatches.slice(dictionaryPosition, dictionaryPosition + 50);
@@ -2260,14 +2297,14 @@ function appendDictionaryEntries() {
   portion.forEach(function(entry) {
     var row = document.createElement("div"), form = document.createElement("button"), meaning = document.createElement("span");
     row.className = "vocab-row";
-    form.textContent = entry.word.form;
+    form.textContent = dictionaryLabel(entry.word.key);
     form.type = "button";
     form.className = "dictionary-lemma";
-    form.setAttribute("aria-label", "Mondatgyakorlás ezzel a szóval: " + entry.word.form);
+    form.setAttribute("aria-label", "Mondatgyakorlás ezzel a szóval: " + form.textContent);
     form.onclick = function() {
       sentenceKey = entry.word.key;
       sentenceQuery = "";
-      $("sentenceFocus").value = entry.word.form;
+      $("sentenceFocus").value = dictionaryLabel(entry.word.key);
       $("sentenceScope").value = "all";
       built = false;
       showPanel("mondatok");
@@ -2285,7 +2322,7 @@ function appendDictionaryEntries() {
 function renderDictionary() {
   var query = dictionaryText($("dictSearch").value.trim()), level = $("dictLevel").value;
   dictionaryMatches = dictionaryIndex.filter(function(entry) {
-    return (!level || (entry.word.examLevel && level.includes(entry.word.examLevel))) && entry.text.includes(query);
+    return (!level || (entry.word.examLevel && level.includes(entry.word.examLevel))) && matchesDictionaryText(entry, query);
   });
   dictionaryPosition = 0;
   $("dictCount").textContent = dictionaryMatches.length + " találat";
@@ -2335,7 +2372,7 @@ function ask() {
   if (!pool.length) return;
   var answer = pool[Math.floor(Math.random() * pool.length)];
   var field = dir === 0 ? "meaning" : "form";
-  $("qword").textContent = dir === 0 ? answer.form : answer.meaning;
+  $("qword").textContent = dir === 0 ? dictionaryLabel(answer.key) : answer.meaning;
   $("qdict").textContent = "";
   $("fb").textContent = "";
   $("next").style.display = "none";
@@ -2345,7 +2382,8 @@ function ask() {
   wordChoices(answer, pool, field).forEach(function(choice) {
     var button = document.createElement("button");
     button.className = "opt";
-    button.textContent = choice[field];
+    button.textContent = field === "form" ? dictionaryLabel(choice.key) : choice.meaning;
+    button.dataset.word = choice.key;
     button.onclick = function() {
       if ($("next").style.display === "block") return;
       total++;
@@ -2359,10 +2397,10 @@ function ask() {
         st.streak = 0;
         button.classList.add("bad");
       }
-      $("fb").textContent = ok ? "Helyes!" : "Helyes megoldás: " + answer.form + " = " + answer.meaning;
+      $("fb").textContent = ok ? "Helyes!" : "Helyes megoldás: " + dictionaryLabel(answer.key) + " = " + answer.meaning;
       $("fb").style.color = ok ? "var(--ok)" : "var(--bad)";
       Array.from(box.children).forEach(function(option) {
-        if (option.textContent === answer[field]) option.classList.add("ok");
+        if (option.dataset.word === answer.key) option.classList.add("ok");
       });
       save();
       head();
@@ -2388,7 +2426,7 @@ function sent() {
     var exact = dictionaryIndex.filter(function(entry) {
       return dictionaryText(entry.word.key) === sentenceQuery || dictionaryText(entry.word.form.split(",")[0]) === sentenceQuery;
     });
-    var matches = exact.length ? exact : dictionaryIndex.filter(function(entry) { return entry.text.includes(sentenceQuery); });
+    var matches = exact.length ? exact : dictionaryIndex.filter(function(entry) { return matchesDictionaryText(entry, sentenceQuery); });
     keys = new Set(matches.map(function(entry) { return entry.word.key; }));
   }
   var pool = SENTENCE_BANK.filter(function(sample) {
@@ -2409,7 +2447,7 @@ function sent() {
     return;
   }
   $("sq").textContent = activeSentence.translation;
-  $("sentenceDictionary").textContent = "Szótári alakok: " + activeSentence.words.map(dictionaryForm).join(" · ");
+  renderDictionaryHints($("sentenceDictionary"), activeSentence.words);
   $("sinput").onkeydown = function(event) {
     if (event.key === "Enter") { event.preventDefault(); $("scheck").click(); }
   };
@@ -2580,7 +2618,7 @@ var DECLENSION_GRAMMAR={
  4:{intro:["A IV. declinatio genitivus singularisa -ūs. A hím- és nőneműek, illetve a semlegesneműek mintája eltér."],tables:[{title:"Exercitus, -ūs m. — IV. declinatio",columns:["Eset","Egyes szám","Többes szám"],rows:[["Nominativus","exercitus","exercitūs"],["Vocativus","exercitus","exercitūs"],["Accusativus","exercitum","exercitūs"],["Genitivus","exercitūs","exercituum"],["Dativus","exercituī","exercitibus"],["Ablativus","exercitū","exercitibus"]]}],examples:["A manus nőnemű. A IV. declinatio semlegesnemű többes nominativusa és accusativusa -ua."]},
  5:{intro:["Az V. declinatio genitivus singularisa -ēī végű. A főnevek többsége nőnemű; a diēs neme lehet hím- vagy nőnemű."],tables:[{title:"Rēs, reī f. — V. declinatio",columns:["Eset","Egyes szám","Többes szám"],rows:[["Nominativus","rēs","rēs"],["Vocativus","rēs","rēs"],["Accusativus","rem","rēs"],["Genitivus","reī","rērum"],["Dativus","reī","rēbus"],["Ablativus","rē","rēbus"]]}],examples:["A diēs is az V. declinatióhoz tartozik; neme a jelentéstől és a használattól függhet."]}
 };
-function buildDeclensionCourse(level){var groupKey=["","firstDeclension","secondDeclension","thirdDeclension","fourthDeclension","fifthDeclension"][level],fresh=DECLENSION_WORDS[level],lessons=[],chunks=[];for(var i=0;i<fresh.length;i+=15)chunks.push(fresh.slice(i,i+15));chunks.forEach(function(keys,i){var item=groupLesson(DECLENSION_NAMES[level]+" — szavak "+(i+1),"Új szókincs és ragozási szabály","",0,"Tanuld meg az új szótári alakokat, majd alkalmazd a declinatio szabályait. A gyakorlásban az eddig tanult declinatiók szavai is megjelenhetnek.",DECLENSION_TEXT[level],declensionKeysForSession(level,i),DECLENSION_RULES[level][0]);item.taskMode="declension";item.rules=DECLENSION_RULES[level];item.forms=DECLENSION_FORMS[level];lessons.push(item)});var review=groupLesson(DECLENSION_NAMES[level]+" — vegyes ismétlés","A teljes ragozás és az eddigi szókincs",fresh.slice(0,3).map(dictionaryForm).join(" · "),0,"Gyakorold a teljes ragozást. Ebben a leckében az összes korábban bevezetett declinatio szókincse előfordul.",DECLENSION_TEXT[level],fresh.slice(-15),DECLENSION_RULES[level][0]);review.taskMode="declension";review.rules=DECLENSION_RULES[level];review.forms=DECLENSION_FORMS[level];lessons.push(review);lessons.forEach(function(item,i){item.example=(i<chunks.length?item.words.slice(0,3):fresh.slice(0,3)).map(dictionaryForm).join(" · ");GRAMMAR_PAGES[groupKey+"-"+i]=DECLENSION_GRAMMAR[level]});return {name:DECLENSION_NAMES[level],color:["","#c2185b","#8523a8","#2588d8","#168d25","#f47b00"][level],lessons:lessons}}
+function buildDeclensionCourse(level){var groupKey=["","firstDeclension","secondDeclension","thirdDeclension","fourthDeclension","fifthDeclension"][level],fresh=DECLENSION_WORDS[level],lessons=[],chunks=[];for(var i=0;i<fresh.length;i+=15)chunks.push(fresh.slice(i,i+15));chunks.forEach(function(keys,i){var item=groupLesson(DECLENSION_NAMES[level]+" — szavak "+(i+1),"Új szókincs és ragozási szabály","",0,"Tanuld meg az új szótári alakokat, majd alkalmazd a declinatio szabályait. A gyakorlásban az eddig tanult declinatiók szavai is megjelenhetnek.",DECLENSION_TEXT[level],declensionKeysForSession(level,i),DECLENSION_RULES[level][0]);item.taskMode="declension";item.rules=DECLENSION_RULES[level];item.forms=DECLENSION_FORMS[level];lessons.push(item)});var review=groupLesson(DECLENSION_NAMES[level]+" — vegyes ismétlés","A teljes ragozás és az eddigi szókincs",fresh.slice(0,3).map(dictionaryLabel).join(" · "),0,"Gyakorold a teljes ragozást. Ebben a leckében az összes korábban bevezetett declinatio szókincse előfordul.",DECLENSION_TEXT[level],fresh.slice(-15),DECLENSION_RULES[level][0]);review.taskMode="declension";review.rules=DECLENSION_RULES[level];review.forms=DECLENSION_FORMS[level];lessons.push(review);lessons.forEach(function(item,i){item.example=(i<chunks.length?item.words.slice(0,3):fresh.slice(0,3)).map(dictionaryLabel).join(" · ");GRAMMAR_PAGES[groupKey+"-"+i]=DECLENSION_GRAMMAR[level]});return {name:DECLENSION_NAMES[level],color:["","#c2185b","#8523a8","#2588d8","#168d25","#f47b00"][level],lessons:lessons}}
 GROUPS.firstDeclension=buildDeclensionCourse(1);GROUPS.secondDeclension=buildDeclensionCourse(2);GROUPS.thirdDeclension=buildDeclensionCourse(3);GROUPS.fourthDeclension=buildDeclensionCourse(4);GROUPS.fifthDeclension=buildDeclensionCourse(5);
 GRAMMAR_PAGES["plural-0"]=DECLENSION_GRAMMAR[1];
 var ADVANCED_SYNTAX_KEYS = ["aci","ablativeAbsolute","gerund","gerundive"];
@@ -2854,7 +2892,7 @@ function syntaxForms(sentences) {
   sentences.forEach(function(sentence) {
     (sentence.gaps || []).forEach(function(gap) {
       var masked = sentence.latin.replace(new RegExp("(^|\\s)" + gap[0] + "(?=\\s|[.,;:!?]|$)", "i"), "$1___");
-      forms.push([sentence.translation + "\n" + masked + " (" + dictionaryForm(gap[1]) + ")",
+      forms.push([sentence.translation + "\n" + masked + " (" + dictionaryLabel(gap[1]) + ")",
         gap[0], sentence.latin]);
     });
   });
@@ -2996,7 +3034,7 @@ function openLesson(i,groupItem,groupIndex) {
     if (!entry) return;
     const row = document.createElement("div");
     row.className = "vocab-row";
-    appendText(row,"b",entry.form);
+    appendText(row,"b",dictionaryLabel(entry.key));
     appendText(row,"span",entry.meaning);
     list.appendChild(row);
   });
@@ -3070,7 +3108,7 @@ function renderWrittenSentence(task, input) {
   $("taskPrompt").textContent = toHungarian ? "Fordítsd magyarra!" : "Írd be latinul!";
   $("taskDetail").textContent = toHungarian ? sample.latin : sample.translation;
   if (!toHungarian) {
-    $("taskDictionary").textContent = "Szótári alakok: " + sample.words.map(dictionaryForm).join(" · ");
+    renderDictionaryHints($("taskDictionary"), sample.words);
     $("taskDictionary").hidden = false;
   }
   input.hidden = false;
@@ -3090,20 +3128,20 @@ function renderTask(){
  if(t.type==="word"){
   var entry = WORD_BY_KEY.get(t.word);
   $("taskPrompt").textContent = "Mit jelent magyarul?";
-  $("taskDetail").textContent = entry.form;
+  $("taskDetail").textContent = dictionaryLabel(entry.key);
   wordChoices(entry, availableWords(), "meaning").forEach(function(choice) {
     var button = document.createElement("button");
     button.className = "opt";
     button.textContent = choice.meaning;
-    button.onclick = function() { chooseTask(button, choice === entry, "Helyes.", entry.form + " = " + entry.meaning); };
+    button.onclick = function() { chooseTask(button, choice === entry, "Helyes.", dictionaryLabel(entry.key) + " = " + entry.meaning); };
     box.appendChild(button);
   });
  }else if(t.type==="grammar"){
-  $("taskPrompt").textContent=t.check[0];$("taskDetail").textContent="";var correct=t.check[t.check[5]+1],options=t.check.slice(1,5).map(function(choice){return {text:choice,correct:choice===correct}});shuf(options).forEach(function(option){var b=document.createElement("button");b.className="opt";b.textContent=option.text;b.onclick=function(){chooseTask(b,option.correct,"Helyes.",correct)};box.appendChild(b)})
+  $("taskPrompt").textContent=t.check[0].replace(/,\s*-?[\p{L}]+\s+(?:m\.\/f\.|[mfn]\.)/gu,expandGenderMarks);$("taskDetail").textContent="";var correct=t.check[t.check[5]+1],options=t.check.slice(1,5).map(function(choice){return {text:choice,correct:choice===correct}});shuf(options).forEach(function(option){var b=document.createElement("button");b.className="opt";b.textContent=option.text;b.onclick=function(){chooseTask(b,option.correct,"Helyes.",correct)};box.appendChild(b)})
  }else if(t.type==="phrase"){
   renderPhraseTask(t);
  }else if(t.type==="inflection"){
-  $("taskPrompt").textContent="Írd be a kért alakot!";$("taskDetail").textContent=t.data[0];input.hidden=false;input.value="";input.placeholder="Írd be a latin alakot";input.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();checkInflection()}};input.onfocus=function(){setTimeout(keepTaskInputVisible,120)};
+  $("taskPrompt").textContent="Írd be a kért alakot!";$("taskDetail").textContent=inflectionPrompt(t.data[0]);input.hidden=false;input.value="";input.placeholder="Írd be a latin alakot";input.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();checkInflection()}};input.onfocus=function(){setTimeout(keepTaskInputVisible,120)};
   $("taskFeedback").textContent="Figyeld meg a szótári alakot, az esetet vagy az ige személyét és számát.";addAction("Ellenőrzés",checkInflection,true);addAction("Törlés",function(){input.value="";input.focus()},false);setTimeout(function(){input.focus();setTimeout(keepTaskInputVisible,180)},100)
  }else{
   renderWrittenSentence(t, input);

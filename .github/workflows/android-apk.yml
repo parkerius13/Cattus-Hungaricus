@@ -51,18 +51,18 @@ jobs:
         run: |
           tools_dir="$ANDROID_HOME/build-tools/35.0.0"
           "$tools_dir/aapt" dump badging Felis_Magyar.apk > badging.txt
-          grep -F "package: name='hu.patrik.felis.tanulout.stabil' versionCode='57' versionName='1.56.0'" badging.txt
+          grep -F "package: name='hu.patrik.felis.tanulout.stabil' versionCode='58' versionName='1.57.0'" badging.txt
           "$tools_dir/apksigner" verify --print-certs Felis_Magyar.apk > signing.txt
           grep -F 'certificate SHA-256 digest: 3a11e9f4f9e6bc7470679871f3841e5658111c32f364a6aa851abcb95e09083d' signing.txt
       - name: Publish APK to repository downloads
         run: |
           mkdir -p downloads
-          cp Felis_Magyar.apk downloads/Felis_Magyar_v1.56.apk
+          cp Felis_Magyar.apk downloads/Felis_Magyar_v1.57.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add downloads/Felis_Magyar_v1.56.apk
+          git add downloads/Felis_Magyar_v1.57.apk
           if ! git diff --cached --quiet; then
-            git commit -m "Publish Felis Magyar 1.56 APK"
+            git commit -m "Publish Felis Magyar 1.57 APK"
             git push origin HEAD:main
           fi
       - uses: actions/upload-artifact@v4

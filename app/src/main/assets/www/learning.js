@@ -210,8 +210,9 @@ function refreshReviewList() {
     "A következő ismétlés " + displayDay(entries[0][1].due) + "." :
     "Ha egy szerkezet vagy szó gondot okoz, két nap múlva új példával tér vissza.";
   $("dueList").innerHTML = "";
-  for (const [,entry] of entries.slice(0,5)) {
-    appendText($("dueList"),"li",entry.label + " · " + (entry.due<=dayNumber() ? "esedékes" : displayDay(entry.due)));
+  for (const [id,entry] of entries.slice(0,5)) {
+    const label = id.startsWith("word:") ? "Szóhasználat · " + dictionaryLabel(id.slice(5)) : entry.label;
+    appendText($("dueList"),"li",label + " · " + (entry.due<=dayNumber() ? "esedékes" : displayDay(entry.due)));
   }
 }
 function startDueReview() {
@@ -319,7 +320,7 @@ function translationChecks(sample) {
   for (const w of lexical) {
     if (points.length===2) break;
     const prompt = w.part==="verb" ? "Melyik ige jelentését kell visszaadnod?" : "Melyik szó jelentését őrizted meg?";
-    points.push([prompt,w.form+" — "+w.meaning]);
+    points.push([prompt,dictionaryLabel(w.key)+" — "+w.meaning]);
   }
   if (points.length < 2) points.push(["Mi a teljes kifejezés értelme ebben a helyzetben?",sample.translation]);
   return points;
@@ -365,7 +366,7 @@ function renderPhraseTask(t) {
   $("taskPrompt").textContent=t.recall?"Írd be a hiányzó latin kifejezést a mondatba illő alakban!":"Melyik szókapcsolat illik ide?";
   $("taskDetail").textContent=sample.translation+"\n"+sample.latin.replace(t.gap,"________");
   const complete=()=>{
-    $("taskDictionary").textContent="Szótári alakok: "+sample.words.map(dictionaryForm).join(" · ");
+    renderDictionaryHints($("taskDictionary"),sample.words);
     $("taskDictionary").hidden=false;
     return t.entry.phrase+" — "+t.entry.meaning+". A mondatban: "+sample.latin;
   };

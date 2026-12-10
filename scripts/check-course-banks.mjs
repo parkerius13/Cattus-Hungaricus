@@ -4,6 +4,60 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+function checkDictionaryGenders(check) {
+  const examples = {
+    poeta:"poeta, poetae m. (hímnemű)", puella:"puella, puellae f. (nőnemű)",
+    mare:"mare, maris n. (semlegesnemű)", civis:"civis, civis m./f. (hímnemű vagy nőnemű)",
+    lupus:"lupus, lupi m. (hímnemű) / lupa, lupae f. (nőnemű)",
+    beatus:"beatus (hímnemű), beata (nőnemű), beatum (semlegesnemű)",
+    bonus:"bonus (hímnemű), bona (nőnemű), bonum (semlegesnemű)",
+    acer:"acer (hímnemű), acris (nőnemű), acre (semlegesnemű)",
+    fidelis:"fidelis (hím- és nőnemű), fidele (semlegesnemű)",
+    felix:"felix (mindhárom nemben), gen. felicis",
+    qui:"qui (hímnemű), quae (nőnemű), quod (semlegesnemű)",
+    tres:"tres (hím- és nőnemű), tria (semlegesnemű) (gen. trium)"
+  };
+  for (const [key,label] of Object.entries(examples)) check(dictionaryLabel(key) === label, "Wrong gender label: " + key);
+  for (const w of WORD_BANK) {
+    const label = dictionaryLabel(w.key);
+    if (w.part === "noun") {
+      for (const [mark, name] of [["m.", "hímnemű"], ["f.", "nőnemű"], ["n.", "semlegesnemű"]]) {
+        if (w.form.includes(mark)) check(label.includes(name), "Noun missing gender: " + w.key);
+      }
+    } else if (w.part === "adjective") {
+      check(/nemű|nemben/.test(label), "Adjective missing gender: " + w.key);
+    } else if (w.part === "verb") {
+      check(label === w.form, "Gender added to a verb: " + w.key);
+    }
+  }
+  check(dictionaryForm("beatus") === "beatus, beata, beatum" && dictionaryLabel("ego") === dictionaryForm("ego"), "Canonical entry or personal pronoun changed");
+  check(inflectionPrompt("poeta, -ae m. — nominativus pluralis").startsWith(examples.poeta), "Older inflection prompt lost its gender");
+
+  const sample = learningSentences.get("Poetae beati sunt.");
+  launchPracticeRound([{type:"sentence", sentence:sample}], "Mondatalkotás", {});
+  const hints = $("taskDictionary");
+  check(!hints.hidden && !$("taskInput").value && hints.textContent.includes(examples.poeta) &&
+    hints.textContent.includes(examples.beatus) && hints.textContent.includes(dictionaryForm("sum")), "Missing gender before typing the poets sentence");
+  $("taskInput").value = "poetae beata sunt"; $("taskActions").firstElementChild.click();
+  check(!$("taskInput").disabled && $("taskFeedback").textContent.includes(sample.latin), "Adjective agreement error was accepted");
+  $("taskInput").value = "poetae beati sunt"; $("taskActions").firstElementChild.click();
+  check($("taskInput").disabled, "Correct adjective agreement rejected");
+  $("exerciseBack").click();
+
+  showPanel("szotar"); $("dictLevel").value = ""; $("dictSearch").value = "poeta";
+  $("dictSearch").dispatchEvent(new Event("input"));
+  const poet = [...$("dictList").querySelectorAll(".dictionary-lemma")].find(b => b.textContent === examples.poeta);
+  check(poet, "Dictionary entry did not identify poeta as masculine");
+  poet.click();
+  check(!$("mondatok").hidden && activeSentence.words.includes("poeta") && $("sentenceDictionary").textContent.includes(examples.poeta), "Builder omitted the noun's gender");
+  showPanel("kviz"); $("d2").click();
+  const options = [...$("qopts").children];
+  check(options.every(b => b.textContent === dictionaryLabel(b.dataset.word)), "Reverse quiz options lost the dictionary labels");
+  options[0].click();
+  const correct = $("qopts").querySelectorAll(".ok");
+  check(correct.length === 1 && WORD_BY_KEY.get(correct[0].dataset.word).meaning === $("qword").textContent, "Reverse quiz highlighted the wrong answer");
+}
+
 function checkDidactics(check) {
   function next() { $("taskActions").firstElementChild.click(); }
   function answerTask(t) {
@@ -231,6 +285,7 @@ function checkPackagedCourse() {
       const lessons = topic.group ? GROUPS[topic.group].lessons : [C.lessons[topic.lesson]];
       for (const [i, lesson] of lessons.entries()) {
         if (topic.group) document.querySelectorAll("#groupLessons button")[i].click();
+        check(lesson.words.every(k => $("lessonWords").textContent.includes(dictionaryLabel(k))), "Missing lesson vocabulary labels in " + lesson.title);
         $("grammarOpen").click();
         check(lesson.sentences.length >= 6 && lesson.sentences.every(s => records.has(s)), "Incomplete bank for " + lesson.title);
         check(lesson.sentences.some(s => $("grammarContent").textContent.includes(s.latin)), "Missing preview in " + lesson.title);
@@ -248,7 +303,7 @@ function checkPackagedCourse() {
         lessonSession.at = tasks.indexOf(sentences[0]);
         renderTask();
         const sample = sentences[0].sentence;
-        check(sample.words.every(k => $("taskDictionary").textContent.includes(dictionaryForm(k))), "Wrong hints in " + lesson.title);
+        check(sample.words.every(k => $("taskDictionary").textContent.includes(dictionaryLabel(k))), "Wrong hints in " + lesson.title);
         $("taskInput").value = sample.latin;
         checkSentence();
         check($("taskInput").disabled, "Correct answer rejected in " + lesson.title);
@@ -303,13 +358,14 @@ function checkPackagedCourse() {
     $("exerciseBack").click();check(!$("szotar").hidden, "Dictionary review exit failed");
     const seaRow=[...$("dictList").querySelectorAll(".vocab-row")].find(row=>row.querySelector("button").textContent.startsWith("mare,"));
     seaRow.querySelectorAll("button")[2].click();check(!$("ragozas").hidden && $("nounParadigm").textContent.includes("maria"),"Dictionary paradigm failed");
-    $("nounDrill").click();check(!$("nounDrillBox").hidden && $("nounDrillPrompt").textContent.includes("mare"),"Noun form drill failed");
+    $("nounDrill").click();check(!$("nounDrillBox").hidden && $("nounDrillPrompt").textContent.includes("semlegesnemű"),"Noun form drill lost the gender of mare");
     $("verbModel").value="audeo";$("verbModel").dispatchEvent(new Event("change"));
     $("verbTense").value="perf";$("verbTense").dispatchEvent(new Event("change"));
     check($("verbParadigm").textContent.includes("ausus est"),"Verb paradigm selector failed");
     checkDidactics(check);
+    checkDictionaryGenders(check);
     report.dataset.bankCheck = "ok";
-    report.dataset.detail = [WORD_BANK.length + " words", records.size + " examples", lessonCount + " lessons", "guided and mixed practice, delayed feedback, collocations and regesta passed"].join(", ");
+    report.dataset.detail = [WORD_BANK.length + " words", records.size + " examples", lessonCount + " lessons", "gender labels, agreement, guided and mixed practice, delayed feedback, collocations and regesta passed"].join(", ");
   } catch (error) {
     report.dataset.bankCheck = "error";
     report.dataset.detail = error.message;
@@ -321,7 +377,7 @@ try {
   const html = readFileSync(process.argv[2], "utf8");
   cpSync(dirname(process.argv[2]), directory, { recursive: true });
   const page = join(directory, "index.html");
-  const script = "<script>" + checkDidactics.toString() + "\n(" + checkPackagedCourse.toString() + ")();</script>";
+  const script = "<script>" + checkDictionaryGenders.toString() + "\n" + checkDidactics.toString() + "\n(" + checkPackagedCourse.toString() + ")();</script>";
   writeFileSync(page, html.replace("</body>", () => script + "</body>"));
   const dom = execFileSync(process.env.CHROME_BIN || "google-chrome", [
     "--headless", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage", "--disable-background-networking",

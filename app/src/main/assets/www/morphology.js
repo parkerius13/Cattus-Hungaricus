@@ -29,6 +29,47 @@ function prepareNouns(words) {
     if (w.key === "res publica") w.declension = 5;
   });
 }
+const dictionaryGenders = {m:"hímnemű", f:"nőnemű", n:"semlegesnemű"};
+
+function expandGenderMarks(citation) {
+  return citation.replace(/\b(m\.\/f\.|[mfn]\.)(?!\w)/g, (mark, _, offset) => {
+    const gender = mark === "m./f." ? "hímnemű vagy nőnemű" : dictionaryGenders[mark[0]];
+    return citation[offset + mark.length] === ")" ? mark + " – " + gender : mark + " (" + gender + ")";
+  });
+}
+
+// The raw citation is also used to generate inflections. Add teaching labels only for display.
+function formatDictionaryEntry(word) {
+  const {key, part, form} = word;
+  if (part === "noun") return expandGenderMarks(form);
+  if (!["adjective", "pronoun", "numeral"].includes(part)) return form;
+
+  const note = form.match(/\s+\([^()]*\)$/)?.[0] || "";
+  const forms = (note ? form.slice(0, -note.length) : form).split(/,\s*/);
+  const [first, second] = forms;
+  const common = "hím- és nőnemű";
+  const tagged = (value, gender) => value + " (" + gender + ")";
+
+  if (forms.length === 3) {
+    const genders = [key === "aliquis" ? common : dictionaryGenders.m, dictionaryGenders.f, dictionaryGenders.n];
+    return forms.map((value, i) => {
+      const full = value.startsWith("-") && first.endsWith("us") ? first.slice(0, -2) + value.slice(1) : value;
+      return tagged(full, genders[i]);
+    }).join(", ") + note;
+  }
+  if (forms.length === 2) {
+    if ((part === "adjective" && second.endsWith("is")) || key === "nemo") {
+      return tagged(first, key === "nemo" ? common : "mindhárom nemben") + ", gen. " + second + note;
+    }
+    if (part === "adjective" || ["qualis", "talis", "quis", "quisquam", "quisquis", "tres"].includes(key)) {
+      const neuter = second === "-e" && first.endsWith("is") ? first.slice(0, -2) + "e" : second;
+      return tagged(first, common) + ", " + tagged(neuter, dictionaryGenders.n) + note;
+    }
+  }
+  if (key === "necesse" || key === "nihil") return tagged(first, dictionaryGenders.n) + note;
+  return expandGenderMarks(form);
+}
+
 function nounForm(w, c, plural) {
   const pos = caseKeys.indexOf(c);
   if (!w || pos < 0 || (w.pluralOnly && !plural) || (plural && singularPractice.has(w.key))) return "";
