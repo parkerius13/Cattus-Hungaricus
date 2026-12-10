@@ -21,7 +21,7 @@ def start(package):
     adb("shell", "am", "start", "-W", "-n", package + "/hu.cattus.hungaricus.MainActivity")
 
 
-def control(label="", role="", tap=False, contains=False, timeout=40):
+def control(label="", role="", tap=False, timeout=40):
     deadline = time.monotonic() + timeout
     labels = []
     while time.monotonic() < deadline:
@@ -36,7 +36,7 @@ def control(label="", role="", tap=False, contains=False, timeout=40):
             values = [node.get("text", ""), node.get("content-desc", "")]
             if role and node.get("class") != role:
                 continue
-            if label and not any(label == v.strip() or ((contains or label.startswith("◆")) and label in v) for v in values):
+            if label and not any(label == v.strip() or (label.startswith("◆") and label in v) for v in values):
                 continue
             x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", node.get("bounds", "")))
             if x2<=x1 or y2<=y1:
@@ -48,11 +48,11 @@ def control(label="", role="", tap=False, contains=False, timeout=40):
     raise RuntimeError(f"Missing visible control {label or role!r}; screen: {[v for v in labels if v][:38]}")
 
 
-def navigate(label, destination="", *, role="", contains=False):
+def navigate(label, destination="", *, role=""):
     # The WebView can expose its first frame before the native loading overlay closes.
     # Confirm the destination before sending any input intended for the new screen.
     for attempt in range(3):
-        control(label, tap=True, contains=contains)
+        control(label, tap=True)
         try:
             control(destination, role=role, timeout=8)
             return
@@ -61,20 +61,14 @@ def navigate(label, destination="", *, role="", contains=False):
                 raise
 
 
-def enter_search(query):
-    edit = "android.widget.EditText"
-    for attempt in range(3):
-        control(role=edit, tap=True)
-        adb("shell", "input", "keycombination", "KEYCODE_CTRL_LEFT", "KEYCODE_A")
-        adb("shell", "input", "keyevent", "KEYCODE_DEL")
-        try:
-            for i, letter in enumerate(query, 1):
-                adb("shell", "input", "keyevent", "KEYCODE_" + letter.upper())
-                control(query[:i], role=edit, timeout=5)
-            return
-        except RuntimeError:
-            if attempt == 2:
-                raise
+def check_dictionary():
+    pid = adb("shell", "pidof", NEW).split()[0]
+    port = adb("forward", "tcp:0", "localabstract:webview_devtools_remote_" + pid)
+    try:
+        subprocess.run(["node", str(Path(__file__).with_name("check-android-dictionary.mjs")), port],
+                       check=True, timeout=30)
+    finally:
+        adb("forward", "--remove", "tcp:" + port)
 
 
 def transfer(*args):
@@ -107,9 +101,8 @@ start(NEW)
 control("◆ 5")
 navigate("Profil", "Latin–magyar szótár")
 navigate("Latin–magyar szótár", role="android.widget.EditText")
-enter_search("poet")
-navigate("poeta, poetae m. (hímnemű)", "Fordítsd latinra", contains=True)
-control("poeta, poetae m. (hímnemű)", contains=True)
+check_dictionary()
+control("Fordítsd latinra")
 start(OLD)
 control("◆ 5")
 transfer("--vissza")
