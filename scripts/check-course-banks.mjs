@@ -24,7 +24,7 @@ function checkDictionaryGenders(check) {
     }
   }
   check(dictionaryForm("beatus") === "beatus, beata, beatum" && dictionaryLabel("ego") === dictionaryForm("ego"), "Canonical entry or personal pronoun changed");
-  check(inflectionPrompt("poeta, -ae m. — nominativus pluralis").startsWith(examples.poeta), "Older inflection prompt lost its gender");
+  check(inflectionPrompt("poeta, -ae m. — nominativus pluralis") === examples.poeta + " — pluralis nominativus", "Older inflection prompt lost its gender or case");
 
   const sample = learningSentences.get("Poetae beati sunt.");
   launchPracticeRound([{type:"sentence", sentence:sample}], "Mondatalkotás", {});
@@ -135,7 +135,12 @@ function checkDidactics(check) {
   const nounTask={type:"inflection",data:["mare, maris n. — genitivus pluralis","marium",""]};
   rememberMistake(nounTask,null);
   const formId="form:3:gen:1", formTask=reviewTask(formId,st.learning.review[formId],new Set());
-  check(formTask?.type==="inflection" && !formTask.data[0].startsWith("mare,") && formTask.data[0].endsWith("genitivus pluralis"),"A case error did not transfer to a different noun");
+  check(formTask?.type==="inflection" && !formTask.data[0].startsWith("mare,") && formTask.data[0].endsWith(" — pluralis genitivus"),"A case error did not transfer to a different noun");
+  const savedForm = st.learning.review[formId], due = savedForm.due, stage = savedForm.stage;
+  savedForm.label = "3. declinatio · genitivus pluralis";
+  refreshReviewList();
+  check($("dueList").textContent.includes("3. declinatio · pluralis genitivus") && savedForm.due===due && savedForm.stage===stage,
+    "An old scheduled form lost its Latin label or review timing");
 
   const aci=learningSentences.get("Rex dixit legatos venturos esse.");
   const variants=TRANSLATION_NOTES[aci.latin].variants;
@@ -186,6 +191,48 @@ function checkDidactics(check) {
 }
 
 // Exercise the HTML extracted from the signed APK in an isolated browser profile.
+function checkLatinTargets(check) {
+  const names = ["nominativus", "genitivus", "dativus", "accusativus", "ablativus", "vocativus"];
+  const poet = WORD_BY_KEY.get("poeta");
+  for (const [i,c] of caseKeys.entries()) for (const plural of [false,true]) {
+    const number = plural ? "pluralis" : "singularis";
+    const label = number + " " + names[i];
+    const legacy = ["poeta, -ae m. — " + names[i] + " " + number, "", ""];
+    const actual = bankInflectionData(legacy, [poet], new Set());
+    check(nounTarget(c,plural) === label && actual[0] === poet.form + " — " + label && actual[1] === nounForm(poet,c,plural),
+      "The written noun exercise requested the wrong form: " + label);
+  }
+  check(inflectionPrompt("poeta, -ae m. — alanyeset, egyes szám") === poet.form + " — singularis nominativus",
+    "Hungarian noun targets were not upgraded");
+  const forms = [...lessonById.values()].flatMap(lesson => lesson.forms);
+  for (const [prompt] of forms) {
+    if (!prompt.includes(" — ")) continue;
+    const target = prompt.split(" — ").pop();
+    check(!/egyes szám|többes szám|személy|alanyeset|tárgyeset|birtokos eset|részes eset|megszólítás|hímnem|nőnem|semlegesnem|(?:nominativus|genitivus|dativus|accusativus|ablativus|vocativus) (?:singularis|pluralis)/i.test(target),
+      "Legacy instructions in a lesson: " + prompt);
+  }
+  check(forms.some(([p,a]) => p.endsWith(" — pluralis nominativus · femininum") && a === "bonae"), "Incomplete adjective target");
+  const tags = ["praesens","imperfectum","futurum I","perfectum","plusquamperfectum","futurum II"];
+  const persons = ["prima","secunda","tertia"];
+  for (const [prompt,answers] of generatedVerbTasks()) {
+    const [citation,target] = prompt.split(" — ");
+    const [number,person,mood,tense,voice,gender] = target.split(" · ");
+    const p = persons.indexOf(person.replace("persona ",""));
+    const key = Object.keys(verbModels).find(k => dictionaryForm(k) === citation);
+    check(["singularis","pluralis"].includes(number) && p >= 0 && ["indicativus","coniunctivus"].includes(mood) &&
+      tags.includes(tense) && ["activum","passivum"].includes(voice), "Incomplete conjugation target: " + target);
+    const compound = voice === "passivum" && tags.indexOf(tense) >= 3;
+    check(compound ? ["masculinum","femininum","neutrum"].includes(gender) : !gender, "Incorrect agreement target: " + target);
+    const result = verbForms(key,mood==="indicativus"?"ind":"sub",indTenses[tags.indexOf(tense)],
+      voice==="activum"?"act":"pass",gender==="femininum"?"f":gender==="neutrum"?"n":"m")[p+(number==="pluralis"?3:0)];
+    check(answers.split("|").includes(result), "Conjugation target and accepted answer disagree: " + prompt);
+  }
+  for (const t of Object.values(T)) {
+    const rows = t.r || t.v;
+    check(rows.every((r,i) => r[0] === (t.r ? names[i] : personLabel(i))), "A reference table uses different morphology labels");
+  }
+}
+
 function checkPackagedCourse() {
   const report = document.createElement("output");
   document.body.appendChild(report);
@@ -352,14 +399,20 @@ function checkPackagedCourse() {
     $("exerciseBack").click();check(!$("szotar").hidden, "Dictionary review exit failed");
     const seaRow=[...$("dictList").querySelectorAll(".vocab-row")].find(row=>row.querySelector("button").textContent.startsWith("mare,"));
     seaRow.querySelectorAll("button")[2].click();check(!$("ragozas").hidden && $("nounParadigm").textContent.includes("maria"),"Dictionary paradigm failed");
-    $("nounDrill").click();check(!$("nounDrillBox").hidden && $("nounDrillPrompt").textContent.startsWith("mare, maris n. — "),"Noun form drill lost the gender of mare");
+    $("nounDrill").click();
+    const requested = nounPromptTarget($("nounDrillPrompt").textContent);
+    check(requested && !$("nounDrillBox").hidden && $("nounDrillPrompt").textContent === "mare, maris n. — " + nounTarget(requested.caseKey,requested.plural),"Wrong noun target or gender in independent practice");
+    $("nounDrillInput").value = nounForm(WORD_BY_KEY.get("mare"),requested.caseKey,requested.plural).split("|")[0];
+    $("nounDrillCheck").click();
+    check($("nounDrillFeedback").textContent.startsWith("Helyes."),"The independent drill rejected the requested Latin form");
     $("verbModel").value="audeo";$("verbModel").dispatchEvent(new Event("change"));
     $("verbTense").value="perf";$("verbTense").dispatchEvent(new Event("change"));
     check($("verbParadigm").textContent.includes("ausus est"),"Verb paradigm selector failed");
     checkDidactics(check);
     checkDictionaryGenders(check);
+    checkLatinTargets(check);
     report.dataset.bankCheck = "ok";
-    report.dataset.detail = [WORD_BANK.length + " words", records.size + " examples", lessonCount + " lessons", "gender labels, agreement, guided and mixed practice, delayed feedback, collocations and regesta passed"].join(", ");
+    report.dataset.detail = [WORD_BANK.length + " words", records.size + " examples", lessonCount + " lessons", "Latin inflection targets, gender labels, agreement, guided and mixed practice, delayed feedback, collocations and regesta passed"].join(", ");
   } catch (error) {
     report.dataset.bankCheck = "error";
     report.dataset.detail = error.message;
@@ -371,7 +424,8 @@ try {
   const html = readFileSync(process.argv[2], "utf8");
   cpSync(dirname(process.argv[2]), directory, { recursive: true });
   const page = join(directory, "index.html");
-  const script = "<script>" + checkDictionaryGenders.toString() + "\n" + checkDidactics.toString() + "\n(" + checkPackagedCourse.toString() + ")();</script>";
+  const script = "<script>" + checkDictionaryGenders.toString() + "\n" + checkDidactics.toString() + "\n" +
+    checkLatinTargets.toString() + "\n(" + checkPackagedCourse.toString() + ")();</script>";
   writeFileSync(page, html.replace("</body>", () => script + "</body>"));
   const dom = execFileSync(process.env.CHROME_BIN || "google-chrome", [
     "--headless", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage", "--disable-background-networking",

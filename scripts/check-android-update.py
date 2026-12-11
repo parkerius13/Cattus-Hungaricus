@@ -25,7 +25,13 @@ def control(label="", role="", tap=False, timeout=40):
     deadline = time.monotonic() + timeout
     labels = []
     while time.monotonic() < deadline:
-        output = adb("shell", "uiautomator", "dump", "/data/local/tmp/felis-screen.xml")
+        try:
+            output = adb("shell", "uiautomator", "dump", "/data/local/tmp/felis-screen.xml")
+        except subprocess.CalledProcessError as error:
+            if error.returncode != 137:
+                raise
+            time.sleep(1)
+            continue
         if "dumped" not in output.lower():
             time.sleep(1)
             continue
@@ -78,7 +84,7 @@ def transfer(*args):
 if adb("shell", "getprop", "ro.kernel.qemu") != "1":
     sys.exit("This integration check needs a disposable emulator.")
 adb("install", "downloads/Felis_Magyar_v1.55.apk")
-adb("install", "downloads/Felis_Magyar_v1.57.apk")
+adb("install", "downloads/Felis_Magyar_v1.58.apk")
 adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
 adb("shell", "wm", "dismiss-keyguard")
 adb("shell", "settings", "put", "system", "show_ime_with_hard_keyboard", "0")
@@ -120,4 +126,4 @@ control("◆ 5")
 transfer("--vissza")
 start(NEW)
 control("◆ 0")
-print("Co-installation, saved score after the 1.57 upgrade, protected replacement and rollback passed.")
+print("Co-installation, saved score after the 1.58 upgrade, protected replacement and rollback passed.")

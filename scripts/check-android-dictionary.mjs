@@ -8,16 +8,28 @@ function checkPoetExercise() {
   search.dispatchEvent(new Event("input", { bubbles: true }));
 
   const label = "poeta, poetae m.";
-  const entry = [...document.querySelectorAll("#dictList .dictionary-lemma")].find(b => b.textContent === label);
+  const findEntry = () => [...document.querySelectorAll("#dictList .dictionary-lemma")].find(b => b.textContent === label);
+  const entry = findEntry();
   if (!entry?.getClientRects().length) throw new Error("The dictionary did not show the gender of poeta");
-  entry.click();
+  const drill = [...entry.closest(".vocab-row").querySelectorAll("button")].find(b => b.textContent === "Ragozás");
+  drill.click();
+  document.getElementById("nounDrill").click();
+  const prompt = document.getElementById("nounDrillPrompt");
+  if (!prompt.getClientRects().length ||
+      !/^poeta, poetae m\. — (singularis|pluralis) (nominativus|genitivus|dativus|accusativus|ablativus|vocativus)$/.test(prompt.textContent)) {
+    throw new Error("The Android form request did not give the number before the Latin case: " + prompt.textContent);
+  }
+  const requested = prompt.textContent;
+  document.querySelector('nav [data-t="profil"]').click();
+  document.querySelector('[data-open="szotar"]').click();
+  findEntry().click();
   const hints = document.getElementById("sentenceDictionary");
   const entries = [...hints.querySelectorAll(".dictionary-hints > span")].map(span => span.textContent.trim());
   if (!hints.getClientRects().length || !entries.includes(label) || /nemű|mindhárom nemben/.test(hints.innerText) ||
       document.getElementById("sinput").value) {
     throw new Error("Incorrect compact noun gender before entering the Latin answer");
   }
-  return hints.innerText;
+  return requested + " | " + hints.innerText;
 }
 
 const port = Number(process.argv[2]);
@@ -42,7 +54,7 @@ try {
     if (reply.error || reply.result.exceptionDetails) {
       throw new Error(reply.error?.message || reply.result.exceptionDetails.exception?.description || "WebView check failed");
     }
-    console.log("Gender visible before typing on Android:", reply.result.result.value);
+    console.log("Android form request and dictionary hints:", reply.result.result.value);
     break;
   }
 } finally {

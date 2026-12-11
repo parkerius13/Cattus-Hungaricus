@@ -166,7 +166,7 @@ function renderVerbTable() {
   const x=irregularVerbs[key];
   const note=x?.type==="def" ? (key==="coepi"?"A coepi lezárt múlt idejű.":"A perfectum alakja jelen értelmű.") : x?.type==="dep" ? "Passzív alak, cselekvő jelentés." : x?.type==="semi" ? "Aktív jelen idejű és deponens befejezett rendszer." : "";
   $("verbEntry").textContent=dictionaryForm(key)+(note?" · "+note:"");
-  tableRows($("verbParadigm"),["Személy","Alak"],personNames.map((name,i)=>[name,forms[i]]));
+  tableRows($("verbParadigm"),["Persona","Alak"],forms.map((form,i)=>[personLabel(i),form]));
 }
 function updateTenses() {
   const key=$("verbModel").value, allowed=availableTenses(key,$("verbMood").value);
@@ -182,7 +182,7 @@ function renderNounTable() {
   const w=WORD_BY_KEY.get($("nounModel").value);
   if (!w) return;
   $("nounDrillBox").hidden=true;
-  tableRows($("nounParadigm"),["Eset","Egyes szám","Többes szám"],caseKeys.map((c,i)=>
+  tableRows($("nounParadigm"),["Casus",numberLabel(false),numberLabel(true)],caseKeys.map((c,i)=>
     [caseLabels[i]].concat([false,true].map(n=>(nounForm(w,c,n)||"—").replace(/\|/g," / ")))));
   $("nounEntry").textContent=dictionaryLabel(w.key)+" · "+w.meaning;
 }
@@ -313,9 +313,9 @@ function pickNounDrill() {
   const w=WORD_BY_KEY.get($("nounModel").value);
   if (!w) return;
   const forms=[];
-  caseKeys.forEach((c,i)=>[false,true].forEach(n=>{
+  caseKeys.forEach(c=>[false,true].forEach(n=>{
     const v=nounForm(w,c,n);
-    if(v)forms.push([caseLabels[i]+(n?" pluralis":" singularis"),v]);
+    if(v)forms.push([nounTarget(c,n),v]);
   }));
   const old=$("nounDrillPrompt").textContent;
   const item=shuf(forms).find(f=>!old.endsWith(f[0]))||forms[0];

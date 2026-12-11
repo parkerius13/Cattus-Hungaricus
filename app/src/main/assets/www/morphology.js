@@ -1,6 +1,27 @@
 // Latin paradigms shared by the dictionary, tables and written exercises.
 const caseKeys = ["nom", "gen", "dat", "acc", "abl", "voc"];
-const caseLabels = ["Nominativus", "Genitivus", "Dativus", "Accusativus", "Ablativus", "Vocativus"];
+const caseLabels = ["nominativus", "genitivus", "dativus", "accusativus", "ablativus", "vocativus"];
+function numberLabel(plural) {
+  return plural ? "pluralis" : "singularis";
+}
+function nounTarget(caseKey, plural) {
+  return numberLabel(plural) + " " + caseLabels[caseKeys.indexOf(caseKey)];
+}
+// Read the target after the citation. Old exercises and saved reviews can use either word order.
+function nounPromptTarget(prompt) {
+  const separator = prompt.indexOf(" — ");
+  if (separator < 0) return null;
+  const label = prompt.slice(separator + 3).trim().toLowerCase()
+    .replace("egyes szám", "singularis").replace("többes szám", "pluralis");
+  if (label === "megszólítás") return {caseKey:"voc", plural:false};
+  const number = label.match(/\b(singularis|pluralis)\b/);
+  if (!number) return null;
+  const name = label.replace(number[0], "").replace(/^[\s,]+|[\s,]+$/g, "");
+  const legacy = {"alanyeset":"nom", "birtokos eset":"gen", "részes eset":"dat",
+    "tárgyeset":"acc", "eszközhatározói eset":"abl", "megszólítás":"voc"};
+  const caseKey = caseKeys[caseLabels.indexOf(name)] || legacy[name];
+  return caseKey ? {caseKey, plural:number[0] === "pluralis"} : null;
+}
 const pluralNouns = new Set("induciae athenae arma castra gemini liberi maiores moenia".split(" "));
 const singularPractice = new Set("roma romulus tiberis venus capitolium vulgus fames ditio fides pernicies requies salus iussus iunius Iulia aes plebs meridies".split(" "));
 const mixedI = new Set("aedes ars arx nubes trabs auris avis caedes civis collis consors ensis finis fons frons gens hostis ignis mens mensis merx mons mors navis nox orbis pars pons sedes sors testis urbs vates".split(" "));
@@ -130,7 +151,17 @@ const verbModels = {
   capio:[3.5,"cap","cep","capt"], audio:[4,"aud","audiv","audit"]
 };
 const tenseNames = {pres:"praesens", impf:"imperfectum", fut:"futurum I", perf:"perfectum", plup:"plusquamperfectum", futp:"futurum II"};
-const personNames = ["én","te","ő","mi","ti","ők"];
+const personOrdinals = ["prima","secunda","tertia"];
+const agreementGenders = {m:"masculinum", f:"femininum", n:"neutrum"};
+function personLabel(index) {
+  return numberLabel(index >= 3) + " · persona " + personOrdinals[index % 3];
+}
+function verbTarget(person, mood, tense, voice, gender) {
+  const labels = [personLabel(person), mood === "ind" ? "indicativus" : "coniunctivus",
+    tenseNames[tense], voice === "act" ? "activum" : "passivum"];
+  if (gender) labels.push(agreementGenders[gender]);
+  return labels.join(" · ");
+}
 const indTenses = Object.keys(tenseNames), subTenses = ["pres","impf","perf","plup"];
 function regularVerbForms(model, mood, tense, voice, gender) {
   if (!model || !(mood === "ind" ? indTenses : subTenses).includes(tense)) return [];
@@ -170,11 +201,10 @@ function generatedVerbTasks() {
     const [mood,tense]=combinations[i], key=models[i], voice=i%2 ? "pass" : "act";
     const g=["m","f","n"][Math.floor(Math.random()*3)];
     const compound=voice==="pass" && ["perf","plup","futp"].includes(tense);
-    const gender=compound ? ", "+({m:"hímnemű",f:"nőnemű",n:"semlegesnemű"})[g]+" alany" : "";
-    const label=(mood==="ind"?"indicativus":"coniunctivus")+" "+tenseNames[tense]+" "+(voice==="act"?"activi":"passivi");
+    const label=verbTarget(p,mood,tense,voice,compound ? g : null);
     const result=verbForms(key,mood,tense,voice,g)[p];
     const variants=compound ? result+"|"+result.split(" ").reverse().join(" ") : result;
-    return [dictionaryForm(key)+" — "+label+", "+(p<3?"egyes":"többes")+" szám "+(p%3+1)+". személy"+gender, variants,
+    return [dictionaryForm(key)+" — "+label, variants,
       compound ? "A participium az alannyal egyezik, az esse jelöli az időt és a módot." : "A szótári alakból a kért időhöz tartozó tövet válaszd."];
   });
 }
@@ -194,10 +224,10 @@ const irregularVerbs={
 };
 function voiceOptions(key) {
   const x=irregularVerbs[key];
-  if (!x || x.passive) return [["act","Activum"],["pass","Passivum"]];
-  if (x.type==="dep") return [["dep","Deponens"]];
-  if (x.type==="semi") return [["semi","Semideponens"]];
-  return [["act","Activum"]];
+  if (!x || x.passive) return [["act","activum"],["pass","passivum"]];
+  if (x.type==="dep") return [["dep","deponens"]];
+  if (x.type==="semi") return [["semi","semideponens"]];
+  return [["act","activum"]];
 }
 function availableTenses(key,mood) {
   const all=mood==="sub"?subTenses:indTenses;

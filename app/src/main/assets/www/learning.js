@@ -90,13 +90,13 @@ function patternFor(sample, input) {
 }
 function caseDescriptor(task) {
   if (task.type !== "inflection") return null;
-  const [prompt] = task.data, lemma = normalizedForm(prompt.split(/[,—]/)[0]);
+  const [prompt] = task.data, lemma = normalizedForm(prompt.split(/[,—(]/)[0]);
   const word = NOUN_BY_LEMMA.get(lemma);
-  const match = prompt.match(/\b(nominativus|vocativus|genitivus|dativus|accusativus|ablativus)\s+(singularis|pluralis)\b/i);
-  if (!word || !match) return null;
-  const c = match[1].slice(0,3).toLowerCase(), plural = /pluralis/i.test(match[2]);
-  const label = word.declension + ". declinatio · " + match[0].toLowerCase();
-  return {id:["form",word.declension,c,Number(plural)].join(":"), label, last:word.key};
+  const requested = nounPromptTarget(prompt);
+  if (!word || !requested) return null;
+  const {caseKey, plural} = requested;
+  const label = word.declension + ". declinatio · " + nounTarget(caseKey,plural);
+  return {id:["form",word.declension,caseKey,Number(plural)].join(":"), label, last:word.key};
 }
 function reviewDescriptor(task, session, input) {
   const sample = task.sentence || (task.observation && learningSentences.get(task.check[task.check[5]+1]));
@@ -159,15 +159,15 @@ function reviewTask(id, entry, blocked, lesson) {
   const [kind, ...pieces] = id.split(":"), key = pieces.join(":");
   if (kind === "form") {
     const [declension,c,n] = pieces;
-    const index = caseKeys.indexOf(c), plural = n === "1";
-    if (index < 0 || !["1","0"].includes(n)) return null;
+    const plural = n === "1";
+    if (!caseKeys.includes(c) || !["1","0"].includes(n)) return null;
     const candidates = (lesson ? availableWords() : WORD_BANK).filter(w => Number(w.declension) === Number(declension) &&
       w.key !== entry.recent[0] && nounForm(w,c,plural));
     const pool = candidates.filter(w => !entry.recent.includes(w.key));
     const word = shuf(pool.length ? pool : candidates)[0];
     if (!word) return null;
-    return {type:"inflection", reviewId:id, data:[word.form + " — " + caseLabels[index].toLowerCase() +
-      (plural ? " pluralis" : " singularis"),nounForm(word,c,plural),"A szótári alakból keresd meg a tövet és illeszd hozzá a kért eset végződését."]};
+    return {type:"inflection", reviewId:id, data:[word.form + " — " + nounTarget(c,plural),
+      nounForm(word,c,plural),"A szótári alakból keresd meg a tövet és illeszd hozzá a kért eset végződését."]};
   }
   let pool;
   if (kind === "pattern") pool = (reviewPatterns.find(p => p.id===key)?.items || []).map(([latin]) => learningSentences.get(latin));
@@ -211,7 +211,12 @@ function refreshReviewList() {
     "Ha egy szerkezet vagy szó gondot okoz, két nap múlva új példával tér vissza.";
   $("dueList").innerHTML = "";
   for (const [id,entry] of entries.slice(0,5)) {
-    const label = id.startsWith("word:") ? "Szóhasználat · " + dictionaryLabel(id.slice(5)) : entry.label;
+    let label = entry.label;
+    if (id.startsWith("word:")) label = "Szóhasználat · " + dictionaryLabel(id.slice(5));
+    if (id.startsWith("form:")) {
+      const [,declension,c,n] = id.split(":");
+      if (caseKeys.includes(c) && ["0","1"].includes(n)) label = declension + ". declinatio · " + nounTarget(c,n === "1");
+    }
     appendText($("dueList"),"li",label + " · " + (entry.due<=dayNumber() ? "esedékes" : displayDay(entry.due)));
   }
 }
