@@ -90,9 +90,9 @@ function patternFor(sample, input) {
 }
 function caseDescriptor(task) {
   if (task.type !== "inflection") return null;
-  const [prompt] = task.data, lemma = normalizedForm(prompt.split(/[,—(]/)[0]);
-  const word = NOUN_BY_LEMMA.get(lemma);
+  const [prompt] = task.data;
   const requested = nounPromptTarget(prompt);
+  const word = requested && inflectionNoun(prompt);
   if (!word || !requested) return null;
   const {caseKey, plural} = requested;
   const label = word.declension + ". declinatio · " + nounTarget(caseKey,plural);

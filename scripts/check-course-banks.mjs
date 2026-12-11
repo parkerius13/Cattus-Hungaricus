@@ -204,6 +204,12 @@ function checkLatinTargets(check) {
   }
   check(inflectionPrompt("poeta, -ae m. — alanyeset, egyes szám") === poet.form + " — singularis nominativus",
     "Hungarian noun targets were not upgraded");
+  for (const [key,expected] of [["os (ossis)","ossa"],["os","ora"]]) {
+    const word = WORD_BY_KEY.get(key);
+    const data = bankInflectionData([word.form + " — pluralis nominativus","",""], [word], new Set());
+    check(inflectionPrompt(data[0]) === word.form + " — pluralis nominativus" && normalizedForm(data[1]) === expected &&
+      caseDescriptor({type:"inflection",data}).last === key, "The displayed noun or review mixed up two dictionary entries: " + key);
+  }
   const forms = [...lessonById.values()].flatMap(lesson => lesson.forms);
   for (const [prompt] of forms) {
     if (!prompt.includes(" — ")) continue;

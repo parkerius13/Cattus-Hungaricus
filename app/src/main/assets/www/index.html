@@ -1395,6 +1395,18 @@ prepareNouns(WORD_BANK);
 
 var WORD_BY_KEY = new Map(WORD_BANK.map(function(word) { return [word.key, word]; }));
 const dictionaryLabels = new Map(WORD_BANK.map(word => [word.key, formatDictionaryEntry(word)]));
+const nounCitations = new Map();
+for (const word of WORD_BANK) {
+  if (!word.declension) continue;
+  nounCitations.set(normalizedForm(word.form), word);
+  nounCitations.set(normalizedForm(word.key), word);
+}
+function inflectionNoun(prompt) {
+  const citation = prompt.split(" — ", 1)[0];
+  // The full genitive distinguishes e.g. os, ossis from ōs, ōris.
+  return nounCitations.get(normalizedForm(citation)) ||
+    nounCitations.get(normalizedForm(citation.split(/[,(]/, 1)[0]));
+}
 
 function dictionaryForm(key) {
   var word = WORD_BY_KEY.get(key);
@@ -1424,7 +1436,7 @@ function inflectionPrompt(prompt) {
   const requested = noun ? nounTarget(noun.caseKey, noun.plural) : prompt.slice(separator + 3);
   // Some older exercises cite a noun with an abbreviated genitive.
   const lemma = normalizedForm(citation.split(/[,(]/, 1)[0]);
-  const word = WORD_BY_KEY.get(lemma) || NOUN_BY_LEMMA.get(lemma);
+  const word = inflectionNoun(citation) || WORD_BY_KEY.get(lemma);
   if (/^[^,]+ndus, -a, -um$/.test(citation)) {
     return formatDictionaryEntry({part:"adjective", form:citation}) + " — " + requested;
   }
@@ -3044,13 +3056,10 @@ function openLesson(i,groupItem,groupIndex) {
   });
 }
 function backToCourse(){if(lessonSession && lessonSession.review){leaveReviewRound();return;}document.body.classList.remove("exercise-mode","keyboard-open");lessonSession=null;$("lessonPage").hidden=true;$("grammarPage").hidden=true;if(currentGroupKey){openGroup(currentGroupKey)}else{$("groupPage").hidden=true;$("courseMap").hidden=false;showDetailChrome(false);renderCourse()}}
-var NOUN_BY_LEMMA = new Map(WORD_BANK.filter(function(w) { return w.declension; }).map(function(w) {
-  return [normalizedForm(w.key), w];
-}));
 function bankInflectionData(template, allowedNouns, usedKeys) {
   var prompt = template[0];
-  var source = NOUN_BY_LEMMA.get(normalizedForm(prompt.split(/[,—(]/)[0]));
   var requested = nounPromptTarget(prompt);
+  var source = requested && inflectionNoun(prompt);
   if (!source || !requested) return template;
   var grammaticalCase = requested.caseKey, plural = requested.plural;
   var neuter = /\bn\./.test(source.form);
